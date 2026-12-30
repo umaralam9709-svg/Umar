@@ -49,11 +49,11 @@
       </div>
       <div>
         <h2 class="text-lg font-extrabold">Umar Electronics</h2>
-        <p id="lock-subtitle" class="text-xs text-slate-400 mt-1">ऐप खोलने के लिए 4-अंकों का PIN डालें</p>
+        <p id="lock-subtitle" class="text-xs text-slate-400 mt-1">Firebase Admin Email व Password डालें</p>
       </div>
 
       <!-- PIN Unlock Section -->
-      <div id="pin-unlock-box" class="space-y-3">
+      <div id="pin-unlock-box" class="space-y-3 hidden">
         <input id="pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••"
           class="w-full text-center tracking-[0.5em] text-2xl font-extrabold py-3 rounded-xl bg-slate-900 border border-slate-600 text-white outline-none focus:border-blue-500"
           onkeydown="if(event.key==='Enter') verifyPin()" />
@@ -67,7 +67,7 @@
       </div>
 
       <!-- Firebase Email/Password Login Section -->
-      <div id="email-login-box" class="space-y-3 hidden text-left">
+      <div id="email-login-box" class="space-y-3 text-left">
         <div>
           <label class="block text-[11px] text-slate-400 mb-1">Admin Email</label>
           <input id="login-email" type="email" placeholder="admin@example.com"
@@ -82,6 +82,9 @@
         <p id="email-login-error" class="text-xs text-rose-400 font-semibold hidden"></p>
         <button type="button" onclick="handleCloudLogin()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow transition active:scale-95">
           ☁️ Login & Sync
+        </button>
+        <button type="button" onclick="handleForgotPassword()" class="w-full text-center text-[11px] text-amber-400 hover:text-amber-300 underline">
+          Password bhul gaye? Reset Link bhejein
         </button>
         <button type="button" onclick="toggleLockMode('pin')" class="w-full text-center text-[11px] text-slate-400 hover:text-blue-400 underline">
           ← वापस PIN Lock पर जाएं
@@ -453,19 +456,28 @@
             <label class="block text-xs font-semibold text-slate-700 mb-1">App Lock PIN (4-Digit)</label>
             <input id="set-app-pin" type="password" inputmode="numeric" maxlength="4" placeholder="नया 4-अंकों का PIN डालें (Default: 1234)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-600" />
           </div>
-          <div class="flex items-end gap-2">
-            <button type="button" onclick="lockAppNow()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow">
-              🔒 Lock Now
-            </button>
-            <button type="button" onclick="handleCloudLogout()" class="flex-1 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold">
-              🚪 Cloud Logout
-            </button>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Change Cloud Password (min 6 chars)</label>
+            <div class="flex gap-2">
+              <input id="set-new-cloud-pass" type="password" placeholder="Naya password dalein..." class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-600" />
+              <button type="button" onclick="handleChangeCloudPassword()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shrink-0">
+                Update
+              </button>
+            </div>
           </div>
         </div>
 
-        <button onclick="saveSettings()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow">
-          💾 Save Settings & PIN
-        </button>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button onclick="saveSettings()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow">
+            💾 Save Settings & PIN
+          </button>
+          <button type="button" onclick="lockAppNow()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow">
+            🔒 Lock Now
+          </button>
+          <button type="button" onclick="handleCloudLogout()" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold">
+            🚪 Cloud Logout
+          </button>
+        </div>
       </div>
 
       <!-- Cloud Sync Helper -->
@@ -767,7 +779,10 @@
       getAuth,
       signInWithEmailAndPassword,
       signOut,
-      onAuthStateChanged
+      onAuthStateChanged,
+      sendEmailVerification,
+      sendPasswordResetEmail,
+      updatePassword
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
     import {
       getFirestore,
@@ -799,6 +814,9 @@
       db,
       login: (email, pass) => signInWithEmailAndPassword(auth, email, pass),
       logout: () => signOut(auth),
+      sendVerification: () => auth.currentUser ? sendEmailVerification(auth.currentUser) : Promise.reject('No user'),
+      resetPassword: (email) => sendPasswordResetEmail(auth, email),
+      changePassword: (newPass) => auth.currentUser ? updatePassword(auth.currentUser, newPass) : Promise.reject('Not logged in'),
       saveProduct: (p) => setDoc(doc(db, "products", String(p.id)), p),
       saveTransaction: (t) => setDoc(doc(db, "transactions", String(t.id)), t),
       saveSupplier: (s) => setDoc(doc(db, "suppliers", String(s.id)), s),
@@ -860,8 +878,15 @@
     onAuthStateChanged(auth, (user) => {
       const statusEl = document.getElementById('cloud-user-status');
       if (user) {
-        if (statusEl) statusEl.textContent = `Logged in as: ${user.email}`;
-        window.firebaseSync.startListeners();
+        if (user.emailVerified) {
+          if (statusEl) statusEl.textContent = `✅ Verified & Synced: ${user.email}`;
+          window.firebaseSync.startListeners();
+        } else {
+          if (statusEl) {
+            statusEl.innerHTML = `⚠️ Email verify nahi hai: <b>${user.email}</b> <button onclick="sendVerifyEmail()" class="ml-2 underline text-blue-700 font-bold">Verify Link Bhejein</button>`;
+          }
+          window.updateCloudBadge(false);
+        }
       } else {
         if (statusEl) statusEl.textContent = 'Cloud sync ke liye Email/Password se login karein.';
         window.updateCloudBadge(false);
@@ -898,7 +923,7 @@
     let html5QrCodeScanner = null;
     let scannerMode = 'billing';
 
-    // ==================== SECURITY (PIN & CLOUD LOGIN) ====================
+    // ==================== SECURITY (DUAL LOCK: EMAIL + PIN, VERIFY & PASSWORD) ====================
     function getSavedPin() {
       return localStorage.getItem(KEYS.PIN) || '1234';
     }
@@ -938,21 +963,77 @@
       const pass = document.getElementById('login-password').value;
       const errEl = document.getElementById('email-login-error');
       errEl.classList.add('hidden');
+
       if (!email || !pass) {
         errEl.textContent = 'Email aur Password dono bharein.';
         errEl.classList.remove('hidden');
         return;
       }
+
       try {
-        await window.firebaseSync.login(email, pass);
-        sessionStorage.setItem('ue_unlocked', 'true');
-        document.getElementById('app-lock-screen').classList.add('hidden');
+        const cred = await window.firebaseSync.login(email, pass);
+        if (!cred.user.emailVerified) {
+          await window.firebaseSync.sendVerification();
+          await window.firebaseSync.logout();
+          errEl.textContent = 'Aapka email verify nahi hai! Verification link bhej diya hai. Email check karke verify karein, phir login karein.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
         document.getElementById('login-password').value = '';
-        showToast('Cloud Login Successful!');
+        // Email login ke baad PIN unlock screen kholein (Dual Lock)
+        toggleLockMode('pin');
+        document.getElementById('pin-input').focus();
+        showToast('Cloud Login Successful! Ab PIN dalein.');
       } catch (err) {
         console.error('Login error:', err);
         errEl.textContent = 'Galat Email ya Password! (Firebase Console mein user check karein)';
         errEl.classList.remove('hidden');
+      }
+    }
+
+    async function sendVerifyEmail() {
+      try {
+        await window.firebaseSync.sendVerification();
+        showToast('Verification link aapke email par bhej diya gaya hai!', 'info');
+      } catch (err) {
+        console.error(err);
+        showToast('Link bhejne mein dikkat aayi.', 'error');
+      }
+    }
+
+    async function handleForgotPassword() {
+      const email = document.getElementById('login-email').value.trim();
+      if (!email) {
+        showToast('Pehle upar apna Admin Email dalein!', 'error');
+        return;
+      }
+      try {
+        await window.firebaseSync.resetPassword(email);
+        showToast('Password reset link aapke email par bhej diya gaya hai!', 'info');
+      } catch (err) {
+        console.error('Reset error:', err);
+        showToast('Reset link bhejne mein dikkat aayi. Email check karein.', 'error');
+      }
+    }
+
+    async function handleChangeCloudPassword() {
+      const newPass = (document.getElementById('set-new-cloud-pass')?.value || '').trim();
+      if (newPass.length < 6) {
+        showToast('Naya password kam se kam 6 characters ka hona chahiye!', 'error');
+        return;
+      }
+      try {
+        await window.firebaseSync.changePassword(newPass);
+        document.getElementById('set-new-cloud-pass').value = '';
+        showToast('Cloud Password successfully change ho gaya!');
+      } catch (err) {
+        console.error('Change password error:', err);
+        if (err.code === 'auth/requires-recent-login') {
+          showToast('Security ke liye pehle Logout karke dobara Login karein, phir password badlein.', 'error');
+        } else {
+          showToast('Password change nahi hua. Dobara koshish karein.', 'error');
+        }
       }
     }
 
@@ -1206,7 +1287,7 @@
       }
     };
 
-    window.addEventListener('online', () => window.updateCloudBadge(!!window.firebaseSync?.auth?.currentUser));
+    window.addEventListener('online', () => window.updateCloudBadge(!!window.firebaseSync?.auth?.currentUser?.emailVerified));
     window.addEventListener('offline', () => window.updateCloudBadge(false));
 
     // ==================== NAVIGATION ====================
@@ -2115,7 +2196,9 @@
       if (sessionStorage.getItem('ue_unlocked') === 'true') {
         document.getElementById('app-lock-screen').classList.add('hidden');
       } else {
-        document.getElementById('pin-input').focus();
+        document.getElementById('app-lock-screen').classList.remove('hidden');
+        toggleLockMode('email'); // Pehle Email/Password login dikhega
+        document.getElementById('login-email').focus();
       }
     });
   </script>
