@@ -41,6 +41,55 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
+  <!-- ==================== APP LOCK & LOGIN SCREEN ==================== -->
+  <div id="app-lock-screen" class="fixed inset-0 z-[200] bg-slate-900 text-white flex items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-3xl p-6 max-w-xs w-full shadow-2xl text-center space-y-4">
+      <div class="w-16 h-16 rounded-2xl bg-blue-600 text-white flex items-center justify-center font-extrabold text-2xl mx-auto shadow-lg">
+        UE
+      </div>
+      <div>
+        <h2 class="text-lg font-extrabold">Umar Electronics</h2>
+        <p id="lock-subtitle" class="text-xs text-slate-400 mt-1">ऐप खोलने के लिए 4-अंकों का PIN डालें</p>
+      </div>
+
+      <!-- PIN Unlock Section -->
+      <div id="pin-unlock-box" class="space-y-3">
+        <input id="pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••"
+          class="w-full text-center tracking-[0.5em] text-2xl font-extrabold py-3 rounded-xl bg-slate-900 border border-slate-600 text-white outline-none focus:border-blue-500"
+          onkeydown="if(event.key==='Enter') verifyPin()" />
+        <p id="lock-error" class="text-xs text-rose-400 font-semibold hidden">गलत PIN! कृपया फिर से कोशिश करें।</p>
+        <button type="button" onclick="verifyPin()" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow transition active:scale-95">
+          🔓 Unlock App
+        </button>
+        <button type="button" onclick="toggleLockMode('email')" class="text-[11px] text-slate-400 hover:text-blue-400 underline">
+          Cloud Email/Password से Login करें
+        </button>
+      </div>
+
+      <!-- Firebase Email/Password Login Section -->
+      <div id="email-login-box" class="space-y-3 hidden text-left">
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Admin Email</label>
+          <input id="login-email" type="email" placeholder="admin@example.com"
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-600 text-white text-sm outline-none focus:border-blue-500" />
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Password</label>
+          <input id="login-password" type="password" placeholder="••••••••"
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-600 text-white text-sm outline-none focus:border-blue-500"
+            onkeydown="if(event.key==='Enter') handleCloudLogin()" />
+        </div>
+        <p id="email-login-error" class="text-xs text-rose-400 font-semibold hidden"></p>
+        <button type="button" onclick="handleCloudLogin()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow transition active:scale-95">
+          ☁️ Login & Sync
+        </button>
+        <button type="button" onclick="toggleLockMode('pin')" class="w-full text-center text-[11px] text-slate-400 hover:text-blue-400 underline">
+          ← वापस PIN Lock पर जाएं
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-xs w-full pointer-events-none px-3 sm:px-0"></div>
 
@@ -58,10 +107,16 @@
           </div>
         </div>
 
-        <!-- Live Online / Cloud Sync Status Badge -->
-        <div id="network-badge" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold shrink-0 transition-all bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-          <span id="network-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          <span id="network-text">Connecting...</span>
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Quick Lock Button -->
+          <button type="button" onclick="lockAppNow()" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition" title="Lock App">
+            🔒 Lock
+          </button>
+          <!-- Live Online / Cloud Sync Status Badge -->
+          <div id="network-badge" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold shrink-0 transition-all bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+            <span id="network-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="network-text">Connecting...</span>
+          </div>
         </div>
       </div>
 
@@ -378,9 +433,9 @@
 
     <!-- ==================== 5. SETTINGS & BACKUP ==================== -->
     <section id="tab-settings" class="tab-section hidden space-y-4">
-      <!-- Shop Settings -->
+      <!-- Shop Settings & Security -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
-        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Shop Settings</h2>
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Shop Settings & Security</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Shop Name</label>
@@ -391,8 +446,25 @@
             <input id="set-footer-msg" type="text" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-600" />
           </div>
         </div>
+
+        <!-- PIN & Security Controls -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">App Lock PIN (4-Digit)</label>
+            <input id="set-app-pin" type="password" inputmode="numeric" maxlength="4" placeholder="नया 4-अंकों का PIN डालें (Default: 1234)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-600" />
+          </div>
+          <div class="flex items-end gap-2">
+            <button type="button" onclick="lockAppNow()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow">
+              🔒 Lock Now
+            </button>
+            <button type="button" onclick="handleCloudLogout()" class="flex-1 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold">
+              🚪 Cloud Logout
+            </button>
+          </div>
+        </div>
+
         <button onclick="saveSettings()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow">
-          💾 Save Settings
+          💾 Save Settings & PIN
         </button>
       </div>
 
@@ -400,7 +472,7 @@
       <div class="bg-blue-50 rounded-2xl border border-blue-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h3 class="text-sm font-extrabold text-blue-950">☁️ Firebase Cloud Sync (umar-electronics-ca6a0)</h3>
-          <p class="text-xs text-blue-800 mt-0.5">Agar purana local data cloud par bhejna hai to neeche button dabayein.</p>
+          <p id="cloud-user-status" class="text-xs text-blue-800 mt-0.5">Agar purana local data cloud par bhejna hai to neeche button dabayein.</p>
         </div>
         <button onclick="pushAllLocalToFirebase()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow shrink-0">
           ⬆️ Upload Local Data to Cloud
@@ -688,9 +760,15 @@
     </div>
   </div>
 
-  <!-- Firebase Integration Module -->
+  <!-- Firebase Integration + Auth Module -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
     import {
       getFirestore,
       collection,
@@ -711,11 +789,16 @@
     };
 
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
     const db = getFirestore(app);
+    let listenersStarted = false;
 
     window.firebaseSync = {
       ready: true,
+      auth,
       db,
+      login: (email, pass) => signInWithEmailAndPassword(auth, email, pass),
+      logout: () => signOut(auth),
       saveProduct: (p) => setDoc(doc(db, "products", String(p.id)), p),
       saveTransaction: (t) => setDoc(doc(db, "transactions", String(t.id)), t),
       saveSupplier: (s) => setDoc(doc(db, "suppliers", String(s.id)), s),
@@ -723,7 +806,9 @@
       savePayment: (pay) => setDoc(doc(db, "supplierPayments", String(pay.id)), pay),
       saveSettings: (st) => setDoc(doc(db, "settings", "shop"), st),
       startListeners: () => {
-        // Products live sync
+        if (listenersStarted) return;
+        listenersStarted = true;
+
         onSnapshot(collection(db, "products"), (snap) => {
           if (!snap.empty) {
             window.products = snap.docs.map(d => d.data());
@@ -736,7 +821,6 @@
           window.updateCloudBadge(false);
         });
 
-        // Transactions live sync
         onSnapshot(collection(db, "transactions"), (snap) => {
           if (!snap.empty) {
             window.transactions = snap.docs.map(d => d.data())
@@ -746,7 +830,6 @@
           }
         }, (err) => console.error("Firestore transactions error:", err));
 
-        // Suppliers live sync
         onSnapshot(collection(db, "suppliers"), (snap) => {
           if (!snap.empty) {
             window.suppliers = snap.docs.map(d => d.data())
@@ -756,7 +839,6 @@
           }
         }, (err) => console.error("Firestore suppliers error:", err));
 
-        // Supplier Payments live sync
         onSnapshot(collection(db, "supplierPayments"), (snap) => {
           if (!snap.empty) {
             window.supplierPayments = snap.docs.map(d => d.data())
@@ -765,7 +847,6 @@
           }
         }, (err) => console.error("Firestore payments error:", err));
 
-        // Settings live sync
         onSnapshot(doc(db, "settings", "shop"), (snap) => {
           if (snap.exists()) {
             window.settings = { ...window.settings, ...snap.data() };
@@ -776,23 +857,33 @@
       }
     };
 
+    onAuthStateChanged(auth, (user) => {
+      const statusEl = document.getElementById('cloud-user-status');
+      if (user) {
+        if (statusEl) statusEl.textContent = `Logged in as: ${user.email}`;
+        window.firebaseSync.startListeners();
+      } else {
+        if (statusEl) statusEl.textContent = 'Cloud sync ke liye Email/Password se login karein.';
+        window.updateCloudBadge(false);
+      }
+    });
+
     if (window.onFirebaseReady) window.onFirebaseReady();
   </script>
 
   <!-- Application JavaScript -->
   <script>
-    // ==================== CONSTANTS & STORAGE KEYS ====================
     const KEYS = {
       PRODUCTS: 'ue_products',
       TRANSACTIONS: 'ue_transactions',
       SUPPLIERS: 'ue_suppliers',
       PAYMENTS: 'ue_supplier_payments',
-      SETTINGS: 'ue_settings'
+      SETTINGS: 'ue_settings',
+      PIN: 'ue_app_pin'
     };
 
     const UNITS = ['Pcs', 'Mtr', 'Ft', 'Kg', 'Gm', 'Ltr', 'Box', 'Pkt', 'Dzn', 'Set', 'Roll'];
 
-    // Shared in-memory state (accessible from Firebase module)
     window.products = [];
     window.transactions = [];
     window.suppliers = [];
@@ -806,6 +897,83 @@
     let lastReceiptBill = null;
     let html5QrCodeScanner = null;
     let scannerMode = 'billing';
+
+    // ==================== SECURITY (PIN & CLOUD LOGIN) ====================
+    function getSavedPin() {
+      return localStorage.getItem(KEYS.PIN) || '1234';
+    }
+
+    function toggleLockMode(mode) {
+      const pinBox = document.getElementById('pin-unlock-box');
+      const emailBox = document.getElementById('email-login-box');
+      const subtitle = document.getElementById('lock-subtitle');
+      if (mode === 'email') {
+        pinBox.classList.add('hidden');
+        emailBox.classList.remove('hidden');
+        subtitle.textContent = 'Firebase Admin Email व Password डालें';
+      } else {
+        emailBox.classList.add('hidden');
+        pinBox.classList.remove('hidden');
+        subtitle.textContent = 'ऐप खोलने के लिए 4-अंकों का PIN डालें';
+      }
+    }
+
+    function verifyPin() {
+      const entered = document.getElementById('pin-input').value.trim();
+      const errorEl = document.getElementById('lock-error');
+      if (entered === getSavedPin()) {
+        document.getElementById('app-lock-screen').classList.add('hidden');
+        document.getElementById('pin-input').value = '';
+        errorEl.classList.add('hidden');
+        sessionStorage.setItem('ue_unlocked', 'true');
+        showToast('App Unlocked!');
+      } else {
+        errorEl.classList.remove('hidden');
+        document.getElementById('pin-input').value = '';
+      }
+    }
+
+    async function handleCloudLogin() {
+      const email = document.getElementById('login-email').value.trim();
+      const pass = document.getElementById('login-password').value;
+      const errEl = document.getElementById('email-login-error');
+      errEl.classList.add('hidden');
+      if (!email || !pass) {
+        errEl.textContent = 'Email aur Password dono bharein.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      try {
+        await window.firebaseSync.login(email, pass);
+        sessionStorage.setItem('ue_unlocked', 'true');
+        document.getElementById('app-lock-screen').classList.add('hidden');
+        document.getElementById('login-password').value = '';
+        showToast('Cloud Login Successful!');
+      } catch (err) {
+        console.error('Login error:', err);
+        errEl.textContent = 'Galat Email ya Password! (Firebase Console mein user check karein)';
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    async function handleCloudLogout() {
+      try {
+        await window.firebaseSync?.logout();
+        sessionStorage.removeItem('ue_unlocked');
+        document.getElementById('app-lock-screen').classList.remove('hidden');
+        toggleLockMode('email');
+        showToast('Cloud se logout ho gaya.', 'info');
+      } catch (err) {
+        console.error('Logout error:', err);
+      }
+    }
+
+    function lockAppNow() {
+      sessionStorage.removeItem('ue_unlocked');
+      document.getElementById('app-lock-screen').classList.remove('hidden');
+      toggleLockMode('pin');
+      document.getElementById('pin-input').focus();
+    }
 
     // ==================== HELPERS ====================
     function fmtINR(n) {
@@ -998,10 +1166,9 @@
       saveAllData();
     }
 
-    // Upload all local data to Firebase Cloud (one-click helper)
     async function pushAllLocalToFirebase() {
-      if (!window.firebaseSync?.ready) {
-        showToast('Firebase abhi connect nahi hua!', 'error');
+      if (!window.firebaseSync?.auth?.currentUser) {
+        showToast('Pehle Cloud Email/Password se login karein!', 'error');
         return;
       }
       try {
@@ -1015,7 +1182,7 @@
         showToast('Sabhi local data Firebase Cloud par upload ho gaya!');
       } catch (err) {
         console.error('Upload error:', err);
-        showToast('Cloud upload failed. Firestore test mode check karein.', 'error');
+        showToast('Cloud upload failed. Rules aur Login check karein.', 'error');
       }
     }
 
@@ -1039,7 +1206,7 @@
       }
     };
 
-    window.addEventListener('online', () => window.updateCloudBadge(true));
+    window.addEventListener('online', () => window.updateCloudBadge(!!window.firebaseSync?.auth?.currentUser));
     window.addEventListener('offline', () => window.updateCloudBadge(false));
 
     // ==================== NAVIGATION ====================
@@ -1251,12 +1418,13 @@
       const profit = cart.reduce((s, i) => s + ((Number(i.qty) || 0) * ((Number(i.price) || 0) - (Number(i.cp) || 0))), 0);
       const totalQty = cart.reduce((s, i) => s + (Number(i.qty) || 0), 0);
 
-      // Deduct stock locally & sync to Firebase
       cart.forEach(item => {
         const p = window.products.find(x => x.id === item.id);
         if (p) {
           p.stock = Math.max(0, Number(((Number(p.stock) || 0) - (Number(item.qty) || 0)).toFixed(3)));
-          window.firebaseSync?.saveProduct(p).catch(console.error);
+          if (window.firebaseSync?.auth?.currentUser) {
+            window.firebaseSync.saveProduct(p).catch(console.error);
+          }
         }
       });
 
@@ -1277,7 +1445,9 @@
 
       window.transactions.unshift(txn);
       saveAllData();
-      window.firebaseSync?.saveTransaction(txn).catch(console.error);
+      if (window.firebaseSync?.auth?.currentUser) {
+        window.firebaseSync.saveTransaction(txn).catch(console.error);
+      }
 
       lastReceiptBill = txn;
       cart = [];
@@ -1285,7 +1455,7 @@
       document.getElementById('bill-cust-phone').value = '';
       renderCart();
       window.renderAll();
-      showToast(`Bill ${billId} save & synced!`);
+      showToast(`Bill ${billId} saved!`);
       openReceiptModal(txn);
     }
 
@@ -1424,7 +1594,9 @@
         showToast('Naya product add ho gaya!');
       }
       saveAllData();
-      window.firebaseSync?.saveProduct(data).catch(console.error);
+      if (window.firebaseSync?.auth?.currentUser) {
+        window.firebaseSync.saveProduct(data).catch(console.error);
+      }
       resetStockForm();
       window.renderAll();
     }
@@ -1558,12 +1730,16 @@
 
       p.stock = Number(((Number(p.stock) || 0) + qty).toFixed(3));
       p.cp = cp;
-      window.firebaseSync?.saveProduct(p).catch(console.error);
+      if (window.firebaseSync?.auth?.currentUser) {
+        window.firebaseSync.saveProduct(p).catch(console.error);
+      }
 
       if (sup) {
         sup.totalBilled = (Number(sup.totalBilled) || 0) + total;
         sup.totalPaid = (Number(sup.totalPaid) || 0) + paid;
-        window.firebaseSync?.saveSupplier(sup).catch(console.error);
+        if (window.firebaseSync?.auth?.currentUser) {
+          window.firebaseSync.saveSupplier(sup).catch(console.error);
+        }
       }
 
       const txn = {
@@ -1585,7 +1761,9 @@
 
       window.transactions.unshift(txn);
       saveAllData();
-      window.firebaseSync?.saveTransaction(txn).catch(console.error);
+      if (window.firebaseSync?.auth?.currentUser) {
+        window.firebaseSync.saveTransaction(txn).catch(console.error);
+      }
       closeModal('restock-modal');
       window.renderAll();
       showToast(`+${qty} ${p.unit || 'Pcs'} stock add ho gaya!`);
@@ -1605,7 +1783,9 @@
       };
       window.suppliers.unshift(sup);
       saveAllData();
-      window.firebaseSync?.saveSupplier(sup).catch(console.error);
+      if (window.firebaseSync?.auth?.currentUser) {
+        window.firebaseSync.saveSupplier(sup).catch(console.error);
+      }
       document.getElementById('mahajan-form').reset();
       window.renderAll();
       showToast('Naya Mahajan add ho gaya!');
@@ -1662,7 +1842,9 @@
           profit: 0
         };
         window.transactions.unshift(txn);
-        window.firebaseSync?.saveTransaction(txn).catch(console.error);
+        if (window.firebaseSync?.auth?.currentUser) {
+          window.firebaseSync.saveTransaction(txn).catch(console.error);
+        }
         showToast(`${s.name}: +₹${amount} Baki add ho gaya!`);
       } else {
         s.totalPaid = (Number(s.totalPaid) || 0) + amount;
@@ -1677,12 +1859,16 @@
           timestamp: new Date().toISOString()
         };
         window.supplierPayments.unshift(pay);
-        window.firebaseSync?.savePayment(pay).catch(console.error);
+        if (window.firebaseSync?.auth?.currentUser) {
+          window.firebaseSync.savePayment(pay).catch(console.error);
+        }
         showToast(`${s.name}: -₹${amount} Payment save ho gaya!`);
       }
 
       saveAllData();
-      window.firebaseSync?.saveSupplier(s).catch(console.error);
+      if (window.firebaseSync?.auth?.currentUser) {
+        window.firebaseSync.saveSupplier(s).catch(console.error);
+      }
       closeModal('direct-hisab-modal');
       window.renderAll();
     }
@@ -1750,7 +1936,9 @@
       const deletedName = window.suppliers[idx].name;
       window.suppliers.splice(idx, 1);
       saveAllData();
-      window.firebaseSync?.deleteSupplier(supId).catch(console.error);
+      if (window.firebaseSync?.auth?.currentUser) {
+        window.firebaseSync.deleteSupplier(supId).catch(console.error);
+      }
       closeModal('delete-sup-modal');
       window.renderAll();
       showToast(`Mahajan "${deletedName}" delete ho gaya!`, 'info');
@@ -1807,10 +1995,25 @@
     function saveSettings() {
       window.settings.shopName = document.getElementById('set-shop-name').value.trim() || 'Umar Electronics';
       window.settings.footerMsg = document.getElementById('set-footer-msg').value.trim() || 'धन्यवाद! फिर पधारें।';
+
+      const newPin = (document.getElementById('set-app-pin').value || '').trim();
+      if (newPin.length > 0) {
+        if (!/^\d{4}$/.test(newPin)) {
+          showToast('PIN 4-अंकों का नंबर होना चाहिए!', 'error');
+          return;
+        }
+        localStorage.setItem(KEYS.PIN, newPin);
+        document.getElementById('set-app-pin').value = '';
+        showToast('Naya 4-digit PIN save ho gaya!');
+      } else {
+        showToast('Settings save ho gayi!');
+      }
+
       saveAllData();
-      window.firebaseSync?.saveSettings(window.settings).catch(console.error);
+      if (window.firebaseSync?.auth?.currentUser) {
+        window.firebaseSync.saveSettings(window.settings).catch(console.error);
+      }
       window.renderAll();
-      showToast('Settings save & synced!');
     }
 
     function exportBackupJSON() {
@@ -1867,7 +2070,9 @@
 
       saveAllData();
       window.renderAll();
-      pushAllLocalToFirebase();
+      if (window.firebaseSync?.auth?.currentUser) {
+        pushAllLocalToFirebase();
+      }
       showToast(`Imported! ${window.products.length} Products, ${window.suppliers.length} Mahajan.`);
     }
 
@@ -1903,17 +2108,14 @@
     }
 
     // Boot App
-    window.onFirebaseReady = () => {
-      window.firebaseSync.startListeners();
-    };
-
     window.addEventListener('DOMContentLoaded', () => {
       loadAllData();
       window.renderAll();
-      if (window.firebaseSync?.ready) {
-        window.firebaseSync.startListeners();
+
+      if (sessionStorage.getItem('ue_unlocked') === 'true') {
+        document.getElementById('app-lock-screen').classList.add('hidden');
       } else {
-        window.updateCloudBadge(false);
+        document.getElementById('pin-input').focus();
       }
     });
   </script>
