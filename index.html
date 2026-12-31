@@ -22,18 +22,20 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Print Styling for Cash Memo / Receipt */
+    /* Print Styling for Cash Memo / Receipt & PDF Report */
     @media print {
       body * { visibility: hidden; }
-      #printable-receipt, #printable-receipt * { visibility: visible; }
-      #printable-receipt {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        background: #ffffff;
-        padding: 16px;
-        box-shadow: none !important;
+      body.print-receipt #printable-receipt,
+      body.print-receipt #printable-receipt * { visibility: visible; }
+      body.print-receipt #printable-receipt {
+        position: absolute; left: 0; top: 0; width: 100%;
+        background: #ffffff; padding: 16px; box-shadow: none !important;
+      }
+      body.print-report #printable-report,
+      body.print-report #printable-report * { visibility: visible; }
+      body.print-report #printable-report {
+        position: absolute; left: 0; top: 0; width: 100%;
+        background: #ffffff; padding: 20px; box-shadow: none !important;
       }
       .no-print { display: none !important; }
     }
@@ -49,11 +51,19 @@
       </div>
       <div>
         <h2 class="text-lg font-extrabold">Umar Electronics</h2>
-        <p id="lock-subtitle" class="text-xs text-slate-400 mt-1">Firebase Admin Email व Password डालें</p>
+        <p id="lock-subtitle" class="text-xs text-slate-400 mt-1">Owner या Staff PIN से लॉगिन करें</p>
       </div>
 
-      <!-- PIN Unlock Section -->
-      <div id="pin-unlock-box" class="space-y-3 hidden">
+      <!-- Role Selector + PIN Unlock Section -->
+      <div id="pin-unlock-box" class="space-y-3">
+        <div class="grid grid-cols-2 gap-2 bg-slate-900 p-1 rounded-xl border border-slate-700">
+          <button type="button" id="role-btn-owner" onclick="selectLoginRole('owner')" class="py-2 rounded-lg text-xs font-extrabold bg-blue-600 text-white transition">
+            👑 Owner
+          </button>
+          <button type="button" id="role-btn-staff" onclick="selectLoginRole('staff')" class="py-2 rounded-lg text-xs font-extrabold text-slate-400 hover:text-white transition">
+            👤 Staff
+          </button>
+        </div>
         <input id="pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••"
           class="w-full text-center tracking-[0.5em] text-2xl font-extrabold py-3 rounded-xl bg-slate-900 border border-slate-600 text-white outline-none focus:border-blue-500"
           onkeydown="if(event.key==='Enter') verifyPin()" />
@@ -67,10 +77,10 @@
       </div>
 
       <!-- Firebase Email/Password Login Section -->
-      <div id="email-login-box" class="space-y-3 text-left">
+      <div id="email-login-box" class="space-y-3 hidden text-left">
         <div>
-          <label class="block text-[11px] text-slate-400 mb-1">Admin Email</label>
-          <input id="login-email" type="email" placeholder="admin@example.com"
+          <label class="block text-[11px] text-slate-400 mb-1">Email (Owner या Staff)</label>
+          <input id="login-email" type="email" placeholder="email@example.com"
             class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-600 text-white text-sm outline-none focus:border-blue-500" />
         </div>
         <div>
@@ -106,7 +116,10 @@
           </div>
           <div class="min-w-0">
             <h1 id="header-shop-name" class="text-sm sm:text-lg font-extrabold leading-tight truncate">Umar Electronics / स्मार्ट दुकान</h1>
-            <p class="text-[11px] text-slate-300 leading-none mt-0.5">Pupri, Sitamarhi, Bihar</p>
+            <p class="text-[11px] text-slate-300 leading-none mt-0.5 flex items-center gap-1.5">
+              <span>Pupri, Sitamarhi</span>
+              <span id="role-badge" class="px-1.5 py-0.5 rounded bg-blue-500/30 text-blue-200 font-bold text-[10px]">👑 Owner</span>
+            </p>
           </div>
         </div>
 
@@ -122,23 +135,23 @@
       </div>
 
       <!-- Desktop/Top Navigation Tabs -->
-      <nav class="mt-3 hidden sm:flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5" aria-label="Main Navigation">
-        <button data-tab="dashboard" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-blue-600 text-white shadow">
+      <nav id="desktop-nav" class="mt-3 hidden sm:flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5" aria-label="Main Navigation">
+        <button data-tab="dashboard" data-owner-only="true" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-blue-600 text-white shadow">
           📊 Dashboard
         </button>
         <button data-tab="billing" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-slate-800 text-slate-200 hover:bg-slate-700">
           🧾 Naya Bill
         </button>
-        <button data-tab="stock" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-slate-800 text-slate-200 hover:bg-slate-700">
+        <button data-tab="stock" data-owner-only="true" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-slate-800 text-slate-200 hover:bg-slate-700">
           📦 Stock In / Inventory
         </button>
-        <button data-tab="mahajan" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-slate-800 text-slate-200 hover:bg-slate-700">
+        <button data-tab="mahajan" data-owner-only="true" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-slate-800 text-slate-200 hover:bg-slate-700">
           📒 Mahajan Khata
         </button>
-        <button data-tab="customer" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-slate-800 text-slate-200 hover:bg-slate-700">
+        <button data-tab="customer" data-owner-only="true" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-slate-800 text-slate-200 hover:bg-slate-700">
           👥 Customer Udhar
         </button>
-        <button data-tab="settings" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-slate-800 text-slate-200 hover:bg-slate-700">
+        <button data-tab="settings" data-owner-only="true" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-slate-800 text-slate-200 hover:bg-slate-700">
           ⚙️ Settings & Backup
         </button>
       </nav>
@@ -148,7 +161,7 @@
   <!-- Main Content Area -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-4 py-4 pb-24 sm:pb-10">
 
-    <!-- ==================== 1. DASHBOARD ==================== -->
+    <!-- ==================== 1. DASHBOARD (OWNER ONLY) ==================== -->
     <section id="tab-dashboard" class="tab-section space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <h2 class="text-lg font-extrabold text-slate-800">Business Overview & Reports</h2>
@@ -160,6 +173,9 @@
             <option value="custom">🔍 Custom Date</option>
           </select>
           <input id="dash-custom-date" type="date" onchange="renderDashboard()" class="hidden px-2.5 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-semibold outline-none focus:border-blue-600" />
+          <button type="button" onclick="openPDFReportModal()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow transition active:scale-95">
+            📄 PDF Report
+          </button>
           <span id="dashboard-date" class="text-xs font-semibold text-slate-600 bg-white px-2.5 py-1.5 rounded-xl border border-slate-200"></span>
         </div>
       </div>
@@ -174,7 +190,7 @@
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
           <div id="dash-profit-label" class="text-[11px] font-bold text-blue-700 bg-blue-50 inline-block px-2 py-0.5 rounded-md mb-1.5">Today's Profit</div>
           <div id="dash-today-profit" class="text-xl font-extrabold text-blue-700">₹0.00</div>
-          <div class="text-[11px] text-slate-500 mt-1">Estimated margin</div>
+          <div id="dash-dmg-loss-text" class="text-[11px] text-rose-500 mt-1">Damage loss: ₹0.00</div>
         </div>
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
           <div class="text-[11px] font-bold text-indigo-700 bg-indigo-50 inline-block px-2 py-0.5 rounded-md mb-1.5">Inventory Value</div>
@@ -223,7 +239,7 @@
 
         <!-- Recent Transactions -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-          <h3 class="text-sm font-bold text-slate-800 mb-3">🕒 Recent Transactions (Sale & Purchase)</h3>
+          <h3 class="text-sm font-bold text-slate-800 mb-3">🕒 Recent Transactions (Sale / Purchase / Dmg)</h3>
           <div id="dash-recent-txns" class="space-y-2 max-h-60 overflow-y-auto">
             <p class="text-xs text-slate-400 text-center py-4">Abhi koi transaction nahi hai.</p>
           </div>
@@ -233,11 +249,35 @@
 
     <!-- ==================== 2. BILLING (NAYA BILL) ==================== -->
     <section id="tab-billing" class="tab-section hidden space-y-4">
+      <!-- Staff Read-Only Summary Cards (NO Add/Minus/Edit buttons) -->
+      <div id="staff-daily-strip" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 hidden">
+        <div class="bg-emerald-600 text-white rounded-2xl p-3 shadow-sm">
+          <div class="text-[10px] font-semibold text-emerald-100">Aaj ki Income</div>
+          <div id="staff-today-sales" class="text-lg font-extrabold mt-0.5">₹0.00</div>
+        </div>
+        <div class="bg-blue-600 text-white rounded-2xl p-3 shadow-sm">
+          <div class="text-[10px] font-semibold text-blue-100">Aaj ka Profit</div>
+          <div id="staff-today-profit" class="text-lg font-extrabold mt-0.5">₹0.00</div>
+        </div>
+        <div class="bg-amber-600 text-white rounded-2xl p-3 shadow-sm">
+          <div class="text-[10px] font-semibold text-amber-100">Total Customer Udhar</div>
+          <div id="staff-cust-baki" class="text-lg font-extrabold mt-0.5">₹0.00</div>
+        </div>
+        <div class="bg-rose-600 text-white rounded-2xl p-3 shadow-sm">
+          <div class="text-[10px] font-semibold text-rose-100">Total Mahajan Baki</div>
+          <div id="staff-mahajan-baki" class="text-lg font-extrabold mt-0.5">₹0.00</div>
+        </div>
+        <div class="bg-indigo-600 text-white rounded-2xl p-3 shadow-sm col-span-2 sm:col-span-1">
+          <div class="text-[10px] font-semibold text-indigo-100">Total Stock Value</div>
+          <div id="staff-stock-value" class="text-lg font-extrabold mt-0.5">₹0.00</div>
+        </div>
+      </div>
+
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
             <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Naya Bill (Billing)</h2>
-            <p class="text-xs text-slate-500">Name ya barcode se search karein • Decimal qty (2.5 Mtr, 0.5 Kg) supported</p>
+            <p class="text-xs text-slate-500">Discount & Direct Customer Udhar supported • Decimal qty OK</p>
           </div>
           <span class="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg self-start sm:self-auto">Multi-Unit Billing</span>
         </div>
@@ -272,8 +312,9 @@
         <!-- Customer Details -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Customer Name (Optional)</label>
-            <input id="bill-cust-name" type="text" placeholder="e.g. Ramesh Kumar" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-600" />
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Customer Name (Udhar ke liye zaroori)</label>
+            <input id="bill-cust-name" type="text" list="cust-datalist" placeholder="e.g. Ramesh Kumar" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-600" />
+            <datalist id="cust-datalist"></datalist>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Customer Phone (WhatsApp ke liye)</label>
@@ -281,10 +322,33 @@
           </div>
         </div>
 
+        <!-- Discount & Payment (Udhar) Section -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Discount Type</label>
+            <select id="bill-disc-type" onchange="updateCartTotals()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold outline-none">
+              <option value="amt">Amount (₹)</option>
+              <option value="pct">Percent (%)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Discount Value</label>
+            <input id="bill-disc-val" type="number" step="any" min="0" value="0" oninput="updateCartTotals()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold outline-none focus:border-blue-600" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Paid Now (₹ Nagad/UPI)</label>
+            <input id="bill-paid-amt" type="number" step="any" min="0" placeholder="Full Paid" oninput="onBillPaidInput()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold outline-none focus:border-emerald-600" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-rose-600 mb-1">Udhar / Due (₹ Baki)</label>
+            <div id="bill-due-amt" class="w-full px-2.5 py-2 rounded-xl bg-rose-50 border border-rose-200 text-xs font-extrabold text-rose-700">₹0.00</div>
+          </div>
+        </div>
+
         <!-- Totals & Complete Bill -->
         <div class="bg-slate-900 text-white rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <div class="text-xs text-slate-300">Grand Total</div>
+            <div class="text-xs text-slate-300">Grand Total <span id="bill-disc-summary" class="text-amber-300 ml-1"></span></div>
             <div id="bill-grand-total" class="text-2xl font-extrabold text-emerald-400">₹0.00</div>
             <div class="text-[11px] text-slate-400">Est. Profit: <span id="bill-est-profit">₹0.00</span></div>
           </div>
@@ -303,7 +367,7 @@
       </div>
     </section>
 
-    <!-- ==================== 3. STOCK IN / INVENTORY ==================== -->
+    <!-- ==================== 3. STOCK IN / INVENTORY (OWNER ONLY) ==================== -->
     <section id="tab-stock" class="tab-section hidden space-y-4">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-4">
         <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
@@ -427,7 +491,7 @@
       </div>
     </section>
 
-    <!-- ==================== 4. MAHAJAN KHATA ==================== -->
+    <!-- ==================== 4. MAHAJAN KHATA (OWNER ONLY) ==================== -->
     <section id="tab-mahajan" class="tab-section hidden space-y-4">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
         <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Naya Mahajan (Supplier) Jodein</h2>
@@ -463,7 +527,7 @@
       </div>
     </section>
 
-    <!-- ==================== 5. CUSTOMER UDHAR KHATA ==================== -->
+    <!-- ==================== 5. CUSTOMER UDHAR KHATA (OWNER ONLY) ==================== -->
     <section id="tab-customer" class="tab-section hidden space-y-4">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
         <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Naya Customer (Grahak) Jodein</h2>
@@ -499,7 +563,7 @@
       </div>
     </section>
 
-    <!-- ==================== 6. SETTINGS & BACKUP ==================== -->
+    <!-- ==================== 6. SETTINGS & BACKUP (OWNER ONLY) ==================== -->
     <section id="tab-settings" class="tab-section hidden space-y-4">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
         <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Shop Settings & Security</h2>
@@ -514,16 +578,20 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">App Lock PIN (4-Digit)</label>
-            <input id="set-app-pin" type="password" inputmode="numeric" maxlength="4" placeholder="नया 4-अंकों का PIN डालें (Default: 1234)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-600" />
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Owner PIN (Cloud Synced)</label>
+            <input id="set-app-pin" type="password" inputmode="numeric" maxlength="4" placeholder="Default: 1234" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-600" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Change Cloud Password (min 6 chars)</label>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Staff PIN (Cloud Synced)</label>
+            <input id="set-staff-pin" type="password" inputmode="numeric" maxlength="4" placeholder="Default: 5678" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Change Cloud Password</label>
             <div class="flex gap-2">
-              <input id="set-new-cloud-pass" type="password" placeholder="Naya password dalein..." class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-600" />
-              <button type="button" onclick="handleChangeCloudPassword()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shrink-0">
+              <input id="set-new-cloud-pass" type="password" placeholder="Min 6 chars..." class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-600" />
+              <button type="button" onclick="handleChangeCloudPassword()" class="px-3 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shrink-0">
                 Update
               </button>
             </div>
@@ -532,7 +600,7 @@
 
         <div class="flex flex-wrap gap-2 pt-1">
           <button onclick="saveSettings()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow">
-            💾 Save Settings & PIN
+            💾 Save Settings & PINs
           </button>
           <button type="button" onclick="lockAppNow()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow">
             🔒 Lock Now
@@ -585,23 +653,23 @@
   </main>
 
   <!-- Mobile Bottom Navigation Bar -->
-  <nav class="sm:hidden fixed bottom-0 left-0 right-0 bg-slate-900 text-white border-t border-slate-800 z-40 grid grid-cols-6">
-    <button data-tab="dashboard" class="tab-btn-mobile py-2.5 flex flex-col items-center gap-0.5 text-[9px] font-bold text-blue-400">
+  <nav id="mobile-nav" class="sm:hidden fixed bottom-0 left-0 right-0 bg-slate-900 text-white border-t border-slate-800 z-40 grid grid-cols-6">
+    <button data-tab="dashboard" data-owner-only="true" class="tab-btn-mobile py-2.5 flex flex-col items-center gap-0.5 text-[9px] font-bold text-blue-400">
       <span class="text-sm">📊</span>Home
     </button>
     <button data-tab="billing" class="tab-btn-mobile py-2.5 flex flex-col items-center gap-0.5 text-[9px] font-semibold text-slate-300">
       <span class="text-sm">🧾</span>Bill
     </button>
-    <button data-tab="stock" class="tab-btn-mobile py-2.5 flex flex-col items-center gap-0.5 text-[9px] font-semibold text-slate-300">
+    <button data-tab="stock" data-owner-only="true" class="tab-btn-mobile py-2.5 flex flex-col items-center gap-0.5 text-[9px] font-semibold text-slate-300">
       <span class="text-sm">📦</span>Stock
     </button>
-    <button data-tab="mahajan" class="tab-btn-mobile py-2.5 flex flex-col items-center gap-0.5 text-[9px] font-semibold text-slate-300">
+    <button data-tab="mahajan" data-owner-only="true" class="tab-btn-mobile py-2.5 flex flex-col items-center gap-0.5 text-[9px] font-semibold text-slate-300">
       <span class="text-sm">📒</span>Mahajan
     </button>
-    <button data-tab="customer" class="tab-btn-mobile py-2.5 flex flex-col items-center gap-0.5 text-[9px] font-semibold text-slate-300">
+    <button data-tab="customer" data-owner-only="true" class="tab-btn-mobile py-2.5 flex flex-col items-center gap-0.5 text-[9px] font-semibold text-slate-300">
       <span class="text-sm">👥</span>Udhar
     </button>
-    <button data-tab="settings" class="tab-btn-mobile py-2.5 flex flex-col items-center gap-0.5 text-[9px] font-semibold text-slate-300">
+    <button data-tab="settings" data-owner-only="true" class="tab-btn-mobile py-2.5 flex flex-col items-center gap-0.5 text-[9px] font-semibold text-slate-300">
       <span class="text-sm">⚙️</span>Set
     </button>
   </nav>
@@ -653,6 +721,49 @@
         </div>
         <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow">
           + Confirm Stock In
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 1B. Damage / Return Modal -->
+  <div id="damage-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Damage / Return Entry</h3>
+          <p id="dmg-prod-name" class="text-xs font-semibold text-rose-600"></p>
+        </div>
+        <button onclick="closeModal('damage-modal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold">✕</button>
+      </div>
+      <form onsubmit="submitDamageReturn(event)" class="space-y-3">
+        <input type="hidden" id="dmg-prod-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Type Chunein *</label>
+          <select id="dmg-type" onchange="calcDamageLoss()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold outline-none focus:border-rose-600">
+            <option value="DAMAGE">⚠️ Damage (Stock + Profit dono se ghatega)</option>
+            <option value="RETURN">↩️ Return (Sirf Stock se ghatega, Profit se nahi)</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Qty *</label>
+            <input id="dmg-qty" type="number" step="any" min="0.01" value="1" required oninput="calcDamageLoss()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold outline-none focus:border-rose-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Cost Price (CP ₹)</label>
+            <input id="dmg-cp" type="number" step="any" readonly class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-100 text-sm font-bold text-slate-700 outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Note / Reason (Optional)</label>
+          <input id="dmg-note" type="text" placeholder="e.g. Toota hua ya supplier ko wapas" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm outline-none" />
+        </div>
+        <div id="dmg-impact-box" class="bg-rose-50 rounded-xl p-3 border border-rose-200 text-xs font-bold text-rose-800">
+          Profit se ghatne wali rashi: ₹0.00
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm shadow">
+          Save Damage / Return Entry
         </button>
       </form>
     </div>
@@ -734,7 +845,7 @@
     </div>
   </div>
 
-  <!-- 3. History Modal (Mahajan & Customer) -->
+  <!-- 3. History Modal -->
   <div id="sup-history-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3">
     <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full max-h-[85vh] flex flex-col p-5 space-y-3">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2">
@@ -787,17 +898,67 @@
           </thead>
           <tbody id="rcp-items" class="divide-y divide-slate-100"></tbody>
         </table>
+        <div id="rcp-discount-row" class="hidden flex justify-between text-xs font-semibold text-slate-600 border-t border-slate-200 pt-1.5">
+          <span>Discount</span>
+          <span id="rcp-discount-amt">-₹0.00</span>
+        </div>
         <div class="border-t-2 border-slate-900 pt-2 flex justify-between text-base font-extrabold">
           <span>Grand Total</span>
           <span id="rcp-total">₹0.00</span>
+        </div>
+        <div id="rcp-paid-due-row" class="hidden flex justify-between text-xs font-bold text-slate-700 bg-slate-50 p-2 rounded-lg">
+          <span>Paid: <span id="rcp-paid-amt" class="text-emerald-700">₹0.00</span></span>
+          <span>Udhar/Due: <span id="rcp-due-amt" class="text-rose-600">₹0.00</span></span>
         </div>
         <p id="rcp-footer" class="text-center text-xs text-slate-600 pt-2 border-t border-slate-100"></p>
       </div>
 
       <div class="grid grid-cols-3 gap-2 no-print">
-        <button onclick="window.print()" class="py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold">🖨️ Print</button>
+        <button onclick="printReceipt()" class="py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold">🖨️ Print</button>
         <button onclick="shareReceiptWhatsApp()" class="py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">WhatsApp</button>
         <button onclick="closeModal('receipt-modal')" class="py-2.5 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5B. PDF Report Printable Modal -->
+  <div id="pdf-report-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 space-y-4">
+      <div id="printable-report" class="space-y-4">
+        <div class="text-center border-b-2 border-slate-900 pb-3">
+          <h2 id="rep-shop-name" class="text-xl font-extrabold text-slate-900">Umar Electronics</h2>
+          <p id="rep-period" class="text-xs font-bold text-blue-700 mt-1">Sales & Profit Report</p>
+        </div>
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+            <div class="text-[11px] font-bold text-emerald-700">Total Sales</div>
+            <div id="rep-total-sales" class="text-base font-extrabold text-slate-900">₹0.00</div>
+          </div>
+          <div class="p-3 rounded-xl bg-rose-50 border border-rose-200">
+            <div class="text-[11px] font-bold text-rose-700">Damage Loss</div>
+            <div id="rep-dmg-loss" class="text-base font-extrabold text-rose-700">₹0.00</div>
+          </div>
+          <div class="p-3 rounded-xl bg-blue-50 border border-blue-200">
+            <div class="text-[11px] font-bold text-blue-700">Net Profit</div>
+            <div id="rep-net-profit" class="text-base font-extrabold text-blue-700">₹0.00</div>
+          </div>
+        </div>
+        <table class="w-full text-xs border-collapse">
+          <thead>
+            <tr class="border-b-2 border-slate-300 text-slate-700">
+              <th class="text-left py-1.5">Date</th>
+              <th class="text-left py-1.5">Type</th>
+              <th class="text-left py-1.5">Details</th>
+              <th class="text-right py-1.5">Amount</th>
+              <th class="text-right py-1.5">Profit/Loss</th>
+            </tr>
+          </thead>
+          <tbody id="rep-rows" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+      <div class="grid grid-cols-2 gap-2 no-print">
+        <button onclick="printPDFReport()" class="py-2.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold">📄 Print / Save as PDF</button>
+        <button onclick="closeModal('pdf-report-modal')" class="py-2.5 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold">Close</button>
       </div>
     </div>
   </div>
@@ -901,6 +1062,8 @@
       measurementId: "G-F2RGSKLQZP"
     };
 
+    const STAFF_EMAILS = ['mdmustaque9502@gmail.com'];
+
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
@@ -997,8 +1160,10 @@
     onAuthStateChanged(auth, (user) => {
       const statusEl = document.getElementById('cloud-user-status');
       if (user) {
+        const isStaffEmail = STAFF_EMAILS.includes((user.email || '').toLowerCase());
         if (user.emailVerified) {
-          if (statusEl) statusEl.textContent = `✅ Verified & Synced: ${user.email}`;
+          if (statusEl) statusEl.textContent = `✅ Verified & Synced (${isStaffEmail ? 'Staff' : 'Owner'}): ${user.email}`;
+          if (isStaffEmail && window.applyRoleUI) window.applyRoleUI('staff');
           window.firebaseSync.startListeners();
         } else {
           if (statusEl) {
@@ -1017,6 +1182,7 @@
 
   <!-- Application JavaScript -->
   <script>
+    const STAFF_EMAILS = ['mdmustaque9502@gmail.com'];
     const KEYS = {
       PRODUCTS: 'ue_products',
       TRANSACTIONS: 'ue_transactions',
@@ -1025,7 +1191,8 @@
       CUSTOMERS: 'ue_customers',
       CUSTOMER_ENTRIES: 'ue_customer_entries',
       SETTINGS: 'ue_settings',
-      PIN: 'ue_app_pin'
+      PIN: 'ue_app_pin',
+      STAFF_PIN: 'ue_staff_pin'
     };
 
     const UNITS = ['Pcs', 'Mtr', 'Ft', 'Kg', 'Gm', 'Ltr', 'Box', 'Pkt', 'Dzn', 'Set', 'Roll'];
@@ -1042,14 +1209,63 @@
     };
 
     let cart = [];
+    let billPaidManuallyEdited = false;
     let lastReceiptBill = null;
     let html5QrCodeScanner = null;
     let scannerMode = 'billing';
+    let selectedLoginRole = 'owner';
+    let currentRole = sessionStorage.getItem('ue_role') || 'owner';
 
-    // ==================== SECURITY ====================
-    function getSavedPin() {
-      return localStorage.getItem(KEYS.PIN) || '1234';
+    // ==================== CLOUD-SYNCED SECURITY & ROLE-BASED ACCESS ====================
+    function getOwnerPin() {
+      return (window.settings && window.settings.ownerPin) || localStorage.getItem(KEYS.PIN) || '1234';
     }
+    function getStaffPin() {
+      return (window.settings && window.settings.staffPin) || localStorage.getItem(KEYS.STAFF_PIN) || '5678';
+    }
+
+    function selectLoginRole(role) {
+      selectedLoginRole = role;
+      const oBtn = document.getElementById('role-btn-owner');
+      const sBtn = document.getElementById('role-btn-staff');
+      if (role === 'owner') {
+        oBtn.className = 'py-2 rounded-lg text-xs font-extrabold bg-blue-600 text-white transition';
+        sBtn.className = 'py-2 rounded-lg text-xs font-extrabold text-slate-400 hover:text-white transition';
+      } else {
+        sBtn.className = 'py-2 rounded-lg text-xs font-extrabold bg-emerald-600 text-white transition';
+        oBtn.className = 'py-2 rounded-lg text-xs font-extrabold text-slate-400 hover:text-white transition';
+      }
+      document.getElementById('pin-input').focus();
+    }
+
+    window.applyRoleUI = function(role) {
+      currentRole = role;
+      sessionStorage.setItem('ue_role', role);
+      const isStaff = role === 'staff';
+      const badge = document.getElementById('role-badge');
+      if (badge) {
+        badge.textContent = isStaff ? '👤 Staff' : '👑 Owner';
+        badge.className = isStaff
+          ? 'px-1.5 py-0.5 rounded bg-emerald-500/30 text-emerald-200 font-bold text-[10px]'
+          : 'px-1.5 py-0.5 rounded bg-blue-500/30 text-blue-200 font-bold text-[10px]';
+      }
+
+      document.querySelectorAll('[data-owner-only="true"]').forEach(el => {
+        el.classList.toggle('hidden', isStaff);
+      });
+
+      const mobileNav = document.getElementById('mobile-nav');
+      if (mobileNav) {
+        mobileNav.className = isStaff
+          ? 'sm:hidden fixed bottom-0 left-0 right-0 bg-slate-900 text-white border-t border-slate-800 z-40 grid grid-cols-1'
+          : 'sm:hidden fixed bottom-0 left-0 right-0 bg-slate-900 text-white border-t border-slate-800 z-40 grid grid-cols-6';
+      }
+
+      const staffStrip = document.getElementById('staff-daily-strip');
+      if (staffStrip) staffStrip.classList.toggle('hidden', !isStaff);
+
+      switchTab(isStaff ? 'billing' : 'dashboard');
+    };
 
     function toggleLockMode(mode) {
       const pinBox = document.getElementById('pin-unlock-box');
@@ -1058,23 +1274,26 @@
       if (mode === 'email') {
         pinBox.classList.add('hidden');
         emailBox.classList.remove('hidden');
-        subtitle.textContent = 'Firebase Admin Email व Password डालें';
+        subtitle.textContent = 'Owner या Staff Email व Password डालें';
       } else {
         emailBox.classList.add('hidden');
         pinBox.classList.remove('hidden');
-        subtitle.textContent = 'ऐप खोलने के लिए 4-अंकों का PIN डालें';
+        subtitle.textContent = 'Owner या Staff PIN से लॉगिन करें';
       }
     }
 
     function verifyPin() {
       const entered = document.getElementById('pin-input').value.trim();
       const errorEl = document.getElementById('lock-error');
-      if (entered === getSavedPin()) {
+      const expected = selectedLoginRole === 'staff' ? getStaffPin() : getOwnerPin();
+      if (entered === expected) {
         document.getElementById('app-lock-screen').classList.add('hidden');
         document.getElementById('pin-input').value = '';
         errorEl.classList.add('hidden');
         sessionStorage.setItem('ue_unlocked', 'true');
-        showToast('App Unlocked!');
+        window.applyRoleUI(selectedLoginRole);
+        window.renderAll();
+        showToast(selectedLoginRole === 'staff' ? 'Staff Mode Unlocked (Billing Only)' : 'Owner Mode Unlocked!');
       } else {
         errorEl.classList.remove('hidden');
         document.getElementById('pin-input').value = '';
@@ -1082,7 +1301,7 @@
     }
 
     async function handleCloudLogin() {
-      const email = document.getElementById('login-email').value.trim();
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
       const pass = document.getElementById('login-password').value;
       const errEl = document.getElementById('email-login-error');
       errEl.classList.add('hidden');
@@ -1103,10 +1322,16 @@
           return;
         }
 
+        const isStaffEmail = STAFF_EMAILS.includes((cred.user.email || '').toLowerCase());
+        const role = isStaffEmail ? 'staff' : 'owner';
+
         document.getElementById('login-password').value = '';
-        toggleLockMode('pin');
-        document.getElementById('pin-input').focus();
-        showToast('Cloud Login Successful! Ab PIN dalein.');
+        selectLoginRole(role);
+        sessionStorage.setItem('ue_unlocked', 'true');
+        document.getElementById('app-lock-screen').classList.add('hidden');
+        window.applyRoleUI(role);
+        window.renderAll();
+        showToast(isStaffEmail ? 'Staff Login Successful (Billing Only)' : 'Owner Cloud Login Successful!');
       } catch (err) {
         console.error('Login error:', err);
         errEl.textContent = 'Galat Email ya Password! (Firebase Console mein user check karein)';
@@ -1119,43 +1344,32 @@
         await window.firebaseSync.sendVerification();
         showToast('Verification link aapke email par bhej diya gaya hai!', 'info');
       } catch (err) {
-        console.error(err);
         showToast('Link bhejne mein dikkat aayi.', 'error');
       }
     }
 
     async function handleForgotPassword() {
       const email = document.getElementById('login-email').value.trim();
-      if (!email) {
-        showToast('Pehle upar apna Admin Email dalein!', 'error');
-        return;
-      }
+      if (!email) { showToast('Pehle upar apna Email dalein!', 'error'); return; }
       try {
         await window.firebaseSync.resetPassword(email);
         showToast('Password reset link aapke email par bhej diya gaya hai!', 'info');
       } catch (err) {
-        console.error('Reset error:', err);
         showToast('Reset link bhejne mein dikkat aayi. Email check karein.', 'error');
       }
     }
 
     async function handleChangeCloudPassword() {
       const newPass = (document.getElementById('set-new-cloud-pass')?.value || '').trim();
-      if (newPass.length < 6) {
-        showToast('Naya password kam se kam 6 characters ka hona chahiye!', 'error');
-        return;
-      }
+      if (newPass.length < 6) { showToast('Naya password kam se kam 6 characters ka hona chahiye!', 'error'); return; }
       try {
         await window.firebaseSync.changePassword(newPass);
         document.getElementById('set-new-cloud-pass').value = '';
         showToast('Cloud Password successfully change ho gaya!');
       } catch (err) {
-        console.error('Change password error:', err);
-        if (err.code === 'auth/requires-recent-login') {
-          showToast('Security ke liye pehle Logout karke dobara Login karein, phir password badlein.', 'error');
-        } else {
-          showToast('Password change nahi hua. Dobara koshish karein.', 'error');
-        }
+        showToast(err.code === 'auth/requires-recent-login'
+          ? 'Security ke liye pehle Logout karke dobara Login karein, phir password badlein.'
+          : 'Password change nahi hua.', 'error');
       }
     }
 
@@ -1166,9 +1380,7 @@
         document.getElementById('app-lock-screen').classList.remove('hidden');
         toggleLockMode('email');
         showToast('Cloud se logout ho gaya.', 'info');
-      } catch (err) {
-        console.error('Logout error:', err);
-      }
+      } catch (err) {}
     }
 
     function lockAppNow() {
@@ -1194,9 +1406,7 @@
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
-    function todayISO() {
-      return getLocalDateStr(null);
-    }
+    function todayISO() { return getLocalDateStr(null); }
 
     function showToast(msg, type = 'success') {
       const container = document.getElementById('toast-container');
@@ -1205,14 +1415,21 @@
       el.className = `${bg} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold pointer-events-auto transition-all`;
       el.textContent = msg;
       container.appendChild(el);
-      setTimeout(() => {
-        el.classList.add('opacity-0');
-        setTimeout(() => el.remove(), 300);
-      }, 3200);
+      setTimeout(() => { el.classList.add('opacity-0'); setTimeout(() => el.remove(), 300); }, 3200);
     }
 
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function printReceipt() {
+      document.body.classList.remove('print-report');
+      document.body.classList.add('print-receipt');
+      window.print();
+    }
+
+    function printPDFReport() {
+      document.body.classList.remove('print-receipt');
+      document.body.classList.add('print-report');
+      window.print();
     }
 
     // ==================== BARCODE SCANNER ====================
@@ -1226,13 +1443,9 @@
         osc.type = 'sine';
         osc.frequency.setValueAtTime(1000, ctx.currentTime);
         gain.gain.setValueAtTime(0.15, ctx.currentTime);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        setTimeout(() => { osc.stop(); ctx.close(); }, 120);
-      } catch (err) {
-        console.warn('Beep audio error:', err);
-      }
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); setTimeout(() => { osc.stop(); ctx.close(); }, 120);
+      } catch (err) {}
     }
 
     function openBarcodeScanner(mode) {
@@ -1250,29 +1463,19 @@
 
     async function startCameraScanner() {
       const statusEl = document.getElementById('scanner-status-msg');
-      if (typeof Html5Qrcode === 'undefined') {
-        statusEl.textContent = 'Scanner library load nahi hui. Manual barcode type karein.';
-        return;
-      }
-
+      if (typeof Html5Qrcode === 'undefined') { statusEl.textContent = 'Scanner library load nahi hui.'; return; }
       try {
         await stopCameraScanner();
         html5QrCodeScanner = new Html5Qrcode('barcode-reader');
         statusEl.textContent = 'Rear camera chalu hai... Barcode ko box mein rakhein.';
-
         await html5QrCodeScanner.start(
           { facingMode: 'environment' },
           { fps: 10, qrbox: { width: 240, height: 140 } },
-          (decodedText) => {
-            if (!decodedText) return;
-            playScanBeep();
-            handleScannedBarcode(decodedText.trim());
-          },
+          (decodedText) => { if (decodedText) { playScanBeep(); handleScannedBarcode(decodedText.trim()); } },
           () => {}
         );
       } catch (err) {
-        console.error('Camera start error:', err);
-        statusEl.textContent = 'Camera permission nahi mili ya device mein camera uplabdh nahi hai. Neeche manual barcode type karein.';
+        statusEl.textContent = 'Camera permission nahi mili. Manual barcode type karein.';
       }
     }
 
@@ -1281,9 +1484,7 @@
         try {
           if (html5QrCodeScanner.isScanning) await html5QrCodeScanner.stop();
           await html5QrCodeScanner.clear();
-        } catch (err) {
-          console.warn('Scanner stop error:', err);
-        }
+        } catch (err) {}
         html5QrCodeScanner = null;
       }
     }
@@ -1303,41 +1504,23 @@
     async function handleScannedBarcode(code) {
       await closeBarcodeScanner();
       const lowerCode = code.toLowerCase();
-      const found = window.products.find(p =>
-        (p.barcode || '').toLowerCase() === lowerCode ||
-        (p.id || '').toLowerCase() === lowerCode
-      );
-
+      const found = window.products.find(p => (p.barcode || '').toLowerCase() === lowerCode || (p.id || '').toLowerCase() === lowerCode);
       if (scannerMode === 'billing') {
-        if (found) {
-          addProductToCart(found.id);
-          showToast(`Added: ${found.name} (${code})`);
-        } else {
-          showToast(`Barcode "${code}" inventory mein nahi mila!`, 'error');
-        }
+        if (found) { addProductToCart(found.id); showToast(`Added: ${found.name}`); }
+        else showToast(`Barcode "${code}" nahi mila!`, 'error');
       } else if (scannerMode === 'stock') {
-        if (found) {
-          editProduct(found.id);
-          showToast(`Existing item mila: ${found.name} (auto-filled)`);
-        } else {
-          resetStockForm();
-          document.getElementById('prod-barcode').value = code;
-          showToast(`Naya barcode set: ${code}`);
-        }
+        if (found) { editProduct(found.id); showToast(`Existing item: ${found.name}`); }
+        else { resetStockForm(); document.getElementById('prod-barcode').value = code; showToast(`Naya barcode: ${code}`); }
       } else if (scannerMode === 'search') {
         document.getElementById('inv-search').value = code;
         renderInventory();
-        showToast(found ? `Item mila: ${found.name}` : `Search: ${code}`, found ? 'success' : 'info');
       }
     }
 
     // ==================== STORAGE LOAD / SAVE ====================
     function loadAllData() {
       const rawProd = localStorage.getItem(KEYS.PRODUCTS);
-      if (!rawProd) {
-        seedSampleData();
-        return;
-      }
+      if (!rawProd) { seedSampleData(); return; }
       try {
         window.products = JSON.parse(rawProd) || [];
         window.transactions = JSON.parse(localStorage.getItem(KEYS.TRANSACTIONS)) || [];
@@ -1348,7 +1531,6 @@
         const savedSettings = JSON.parse(localStorage.getItem(KEYS.SETTINGS));
         if (savedSettings) window.settings = { ...window.settings, ...savedSettings };
       } catch (e) {
-        console.error('Load error:', e);
         seedSampleData();
       }
     }
@@ -1367,24 +1549,17 @@
       window.products = [
         { id: '8901420030641', barcode: '8901420030641', name: 'Usha iron', category: 'Iron', cp: 510, sp: 700, stock: 3, unit: 'Pcs', lowStockThreshold: 1 },
         { id: '8904167750643', barcode: '8904167750643', name: 'Great white wire', category: 'Wire', cp: 28, sp: 35, stock: 13, unit: 'Mtr', lowStockThreshold: 5 },
-        { id: 'NO-BC-1798532620777', barcode: 'NO-BC-1798532620777', name: 'Pole wire 10mm', category: 'Wire', cp: 450, sp: 500, stock: 1, unit: 'Mtr', lowStockThreshold: 1 },
         { id: '8901762225422', barcode: '8901762225422', name: 'Havells 9 w led light', category: 'Light', cp: 38, sp: 100, stock: 35, unit: 'Pcs', lowStockThreshold: 5 }
       ];
       window.suppliers = [
         { id: 'sup_sample_1', name: 'R K Tredars', phone: '9999007216', address: 'Sitamarhi', totalBilled: 43890, totalPaid: 13890, createdAt: new Date().toISOString() }
       ];
-      window.transactions = [];
-      window.supplierPayments = [];
-      window.customers = [];
-      window.customerEntries = [];
+      window.transactions = []; window.supplierPayments = []; window.customers = []; window.customerEntries = [];
       saveAllData();
     }
 
     async function pushAllLocalToFirebase() {
-      if (!window.firebaseSync?.auth?.currentUser) {
-        showToast('Pehle Cloud Email/Password se login karein!', 'error');
-        return;
-      }
+      if (!window.firebaseSync?.auth?.currentUser) { showToast('Pehle Cloud Email/Password se login karein!', 'error'); return; }
       try {
         await Promise.all([
           ...window.products.map(p => window.firebaseSync.saveProduct(p)),
@@ -1397,8 +1572,7 @@
         ]);
         showToast('Sabhi local data Firebase Cloud par upload ho gaya!');
       } catch (err) {
-        console.error('Upload error:', err);
-        showToast('Cloud upload failed. Rules aur Login check karein.', 'error');
+        showToast('Cloud upload failed.', 'error');
       }
     }
 
@@ -1409,16 +1583,13 @@
       const text = document.getElementById('network-text');
       if (!navigator.onLine) {
         badge.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold shrink-0 bg-rose-500/20 text-rose-300 border border-rose-500/40';
-        dot.className = 'w-2 h-2 rounded-full bg-rose-400';
-        text.textContent = 'Offline';
+        dot.className = 'w-2 h-2 rounded-full bg-rose-400'; text.textContent = 'Offline';
       } else if (cloudOk) {
         badge.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold shrink-0 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-        text.textContent = 'Cloud Synced';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400'; text.textContent = 'Cloud Synced';
       } else {
         badge.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold shrink-0 bg-amber-500/20 text-amber-300 border border-amber-500/40';
-        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-        text.textContent = 'Local Mode';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400'; text.textContent = 'Local Mode';
       }
     };
 
@@ -1427,19 +1598,22 @@
 
     // ==================== NAVIGATION ====================
     function switchTab(tabName) {
+      if (currentRole === 'staff' && tabName !== 'billing') tabName = 'billing';
       document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
       document.getElementById(`tab-${tabName}`).classList.remove('hidden');
 
       document.querySelectorAll('.tab-btn').forEach(b => {
-        b.className = b.dataset.tab === tabName
+        b.className = (b.dataset.tab === tabName
           ? 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-blue-600 text-white shadow'
-          : 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-slate-800 text-slate-200 hover:bg-slate-700';
+          : 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-slate-800 text-slate-200 hover:bg-slate-700') +
+          (currentRole === 'staff' && b.dataset.ownerOnly === 'true' ? ' hidden' : '');
       });
 
       document.querySelectorAll('.tab-btn-mobile').forEach(b => {
-        b.className = b.dataset.tab === tabName
+        b.className = (b.dataset.tab === tabName
           ? 'tab-btn-mobile py-2.5 flex flex-col items-center gap-0.5 text-[9px] font-bold text-blue-400'
-          : 'tab-btn-mobile py-2.5 flex flex-col items-center gap-0.5 text-[9px] font-semibold text-slate-300';
+          : 'tab-btn-mobile py-2.5 flex flex-col items-center gap-0.5 text-[9px] font-semibold text-slate-300') +
+          (currentRole === 'staff' && b.dataset.ownerOnly === 'true' ? ' hidden' : '');
       });
     }
 
@@ -1459,13 +1633,43 @@
       renderSaleHistory();
     };
 
-    // ==================== 1. DASHBOARD (DAILY / MONTHLY / YEARLY / CUSTOM) ====================
+    // ==================== 1. DASHBOARD + PDF REPORT + STAFF READ-ONLY SUMMARY ====================
+    function getFilteredTxns(mode, customDate) {
+      const today = todayISO();
+      const currentMonth = today.slice(0, 7);
+      const currentYear = today.slice(0, 4);
+      const targetCustom = customDate || today;
+      return window.transactions.filter(t => {
+        if (!t.timestamp) return false;
+        const localDate = getLocalDateStr(t.timestamp);
+        if (mode === 'today') return localDate === today;
+        if (mode === 'month') return localDate.startsWith(currentMonth);
+        if (mode === 'year') return localDate.startsWith(currentYear);
+        if (mode === 'custom') return localDate === targetCustom;
+        return false;
+      });
+    }
+
     function renderDashboard() {
       const today = todayISO();
+      const invValue = window.products.reduce((s, p) => s + ((Number(p.stock) || 0) * (Number(p.cp) || 0)), 0);
+      const totalMahajanBaki = window.suppliers.reduce((s, sup) => s + ((Number(sup.totalBilled) || 0) - (Number(sup.totalPaid) || 0)), 0);
+      const totalCustBaki = window.customers.reduce((s, c) => s + ((Number(c.totalUdhar) || 0) - (Number(c.totalJama) || 0)), 0);
+
+      // Update Staff Read-Only Summary Cards (NO Add/Minus/Edit buttons)
+      const todayTxns = getFilteredTxns('today', today);
+      const tSales = todayTxns.filter(t => t.type === 'SALE').reduce((s, t) => s + (Number(t.total) || 0), 0);
+      const tSaleProfit = todayTxns.filter(t => t.type === 'SALE').reduce((s, t) => s + (Number(t.profit) || 0), 0);
+      const tDmgLoss = todayTxns.filter(t => t.type === 'DAMAGE').reduce((s, t) => s + (Number(t.total) || 0), 0);
+      document.getElementById('staff-today-sales').textContent = fmtINR(tSales);
+      document.getElementById('staff-today-profit').textContent = fmtINR(tSaleProfit - tDmgLoss);
+      document.getElementById('staff-cust-baki').textContent = fmtINR(totalCustBaki);
+      document.getElementById('staff-mahajan-baki').textContent = fmtINR(totalMahajanBaki);
+      document.getElementById('staff-stock-value').textContent = fmtINR(invValue);
+
       const filterEl = document.getElementById('dash-report-filter');
       const customInput = document.getElementById('dash-custom-date');
       const mode = filterEl ? filterEl.value : 'today';
-
       if (customInput) {
         customInput.classList.toggle('hidden', mode !== 'custom');
         if (mode === 'custom' && !customInput.value) customInput.value = today;
@@ -1475,38 +1679,29 @@
         weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
       });
 
-      const currentMonth = today.slice(0, 7); // YYYY-MM
-      const currentYear = today.slice(0, 4);  // YYYY
       const targetCustom = customInput?.value || today;
-
       const labelMap = {
-        today: ["Today's Sales", "Today's Profit"],
-        month: ["Monthly Sales", "Monthly Profit"],
-        year: ["Yearly Sales", "Yearly Profit"],
-        custom: [`Sales (${targetCustom})`, `Profit (${targetCustom})`]
+        today: ["Today's Sales", "Today's Net Profit"],
+        month: ["Monthly Sales", "Monthly Net Profit"],
+        year: ["Yearly Sales", "Yearly Net Profit"],
+        custom: [`Sales (${targetCustom})`, `Net Profit (${targetCustom})`]
       };
       document.getElementById('dash-sales-label').textContent = labelMap[mode][0];
       document.getElementById('dash-profit-label').textContent = labelMap[mode][1];
 
-      const filteredSalesTxns = window.transactions.filter(t => {
-        if (t.type !== 'SALE' || !t.timestamp) return false;
-        const localDate = getLocalDateStr(t.timestamp);
-        if (mode === 'today') return localDate === today;
-        if (mode === 'month') return localDate.startsWith(currentMonth);
-        if (mode === 'year') return localDate.startsWith(currentYear);
-        if (mode === 'custom') return localDate === targetCustom;
-        return false;
-      });
+      const periodTxns = getFilteredTxns(mode, targetCustom);
+      const salesTxns = periodTxns.filter(t => t.type === 'SALE');
+      const dmgTxns = periodTxns.filter(t => t.type === 'DAMAGE');
 
-      const totalSales = filteredSalesTxns.reduce((s, t) => s + (Number(t.total) || 0), 0);
-      const totalProfit = filteredSalesTxns.reduce((s, t) => s + (Number(t.profit) || 0), 0);
-      const invValue = window.products.reduce((s, p) => s + ((Number(p.stock) || 0) * (Number(p.cp) || 0)), 0);
-      const totalMahajanBaki = window.suppliers.reduce((s, sup) => s + ((Number(sup.totalBilled) || 0) - (Number(sup.totalPaid) || 0)), 0);
-      const totalCustBaki = window.customers.reduce((s, c) => s + ((Number(c.totalUdhar) || 0) - (Number(c.totalJama) || 0)), 0);
+      const totalSales = salesTxns.reduce((s, t) => s + (Number(t.total) || 0), 0);
+      const grossProfit = salesTxns.reduce((s, t) => s + (Number(t.profit) || 0), 0);
+      const dmgLoss = dmgTxns.reduce((s, t) => s + (Number(t.total) || 0), 0);
+      const netProfit = grossProfit - dmgLoss;
 
       document.getElementById('dash-today-sales').textContent = fmtINR(totalSales);
-      document.getElementById('dash-today-bills').textContent = `${filteredSalesTxns.length} bills`;
-      document.getElementById('dash-today-profit').textContent = fmtINR(totalProfit);
+      document.getElementById('dash-today-bills').textContent = `${salesTxns.length} bills`;
+      document.getElementById('dash-today-profit').textContent = fmtINR(netProfit);
+      document.getElementById('dash-dmg-loss-text').textContent = `Damage loss: ${fmtINR(dmgLoss)}`;
       document.getElementById('dash-stock-value').textContent = fmtINR(invValue);
       document.getElementById('dash-stock-count').textContent = `${window.products.length} products`;
       document.getElementById('dash-mahajan-baki').textContent = fmtINR(totalMahajanBaki);
@@ -1516,43 +1711,65 @@
 
       const lowItems = window.products.filter(p => (Number(p.stock) || 0) <= (Number(p.lowStockThreshold) || 1));
       document.getElementById('dash-low-count').textContent = lowItems.length;
-      const lowEl = document.getElementById('dash-low-stock-list');
-      lowEl.innerHTML = lowItems.length === 0
+      document.getElementById('dash-low-stock-list').innerHTML = lowItems.length === 0
         ? `<p class="text-xs text-slate-400 text-center py-4">Sabhi items ka stock theek hai!</p>`
         : lowItems.slice(0, 20).map(p => `
             <div class="flex items-center justify-between p-2 rounded-xl bg-rose-50/70 border border-rose-200 text-xs">
               <span class="font-bold text-slate-800 truncate pr-2">${escapeHtml(p.name)}</span>
               <span class="font-extrabold text-rose-700 shrink-0">${p.stock} ${escapeHtml(p.unit || 'Pcs')}</span>
-            </div>
-          `).join('');
+            </div>`).join('');
 
-      const recEl = document.getElementById('dash-recent-txns');
-      recEl.innerHTML = window.transactions.length === 0
+      document.getElementById('dash-recent-txns').innerHTML = window.transactions.length === 0
         ? `<p class="text-xs text-slate-400 text-center py-4">Abhi koi transaction nahi hai.</p>`
-        : window.transactions.slice(0, 10).map(t => `
+        : window.transactions.slice(0, 12).map(t => {
+            const color = t.type === 'SALE' ? 'text-emerald-700' : (t.type === 'DAMAGE' ? 'text-rose-700' : (t.type === 'RETURN' ? 'text-amber-700' : 'text-blue-700'));
+            return `
             <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-100 text-xs">
               <div class="min-w-0 pr-2">
                 <div class="font-bold text-slate-800 truncate">${escapeHtml(t.name || t.billId)}</div>
                 <div class="text-[10px] text-slate-500">${escapeHtml(t.type)} • ${getLocalDateStr(t.timestamp)}</div>
               </div>
-              <span class="font-extrabold shrink-0 ${t.type === 'SALE' ? 'text-emerald-700' : 'text-blue-700'}">
-                ${fmtINR(t.total)}
-              </span>
-            </div>
-          `).join('');
+              <span class="font-extrabold shrink-0 ${color}">${fmtINR(t.total)}</span>
+            </div>`;
+          }).join('');
     }
 
-    // ==================== 2. BILLING (NAYA BILL + BILL DELETE) ====================
+    function openPDFReportModal() {
+      const mode = document.getElementById('dash-report-filter')?.value || 'today';
+      const customDate = document.getElementById('dash-custom-date')?.value || todayISO();
+      const periodLabels = { today: `Aaj (${todayISO()})`, month: `Monthly (${todayISO().slice(0, 7)})`, year: `Yearly (${todayISO().slice(0, 4)})`, custom: `Date: ${customDate}` };
+      const txns = getFilteredTxns(mode, customDate).filter(t => t.type === 'SALE' || t.type === 'DAMAGE' || t.type === 'RETURN');
+      const totalSales = txns.filter(t => t.type === 'SALE').reduce((s, t) => s + (Number(t.total) || 0), 0);
+      const grossProfit = txns.filter(t => t.type === 'SALE').reduce((s, t) => s + (Number(t.profit) || 0), 0);
+      const dmgLoss = txns.filter(t => t.type === 'DAMAGE').reduce((s, t) => s + (Number(t.total) || 0), 0);
+
+      document.getElementById('rep-shop-name').textContent = window.settings.shopName || 'Umar Electronics';
+      document.getElementById('rep-period').textContent = `Sales & Profit Report — ${periodLabels[mode]}`;
+      document.getElementById('rep-total-sales').textContent = fmtINR(totalSales);
+      document.getElementById('rep-dmg-loss').textContent = fmtINR(dmgLoss);
+      document.getElementById('rep-net-profit').textContent = fmtINR(grossProfit - dmgLoss);
+
+      document.getElementById('rep-rows').innerHTML = txns.length === 0
+        ? `<tr><td colspan="5" class="py-4 text-center text-slate-400">Is period mein koi record nahi hai.</td></tr>`
+        : txns.map(t => `
+            <tr>
+              <td class="py-1.5">${getLocalDateStr(t.timestamp)}</td>
+              <td class="py-1.5 font-bold">${escapeHtml(t.type)}</td>
+              <td class="py-1.5">${escapeHtml(t.name || t.billId)}</td>
+              <td class="py-1.5 text-right font-semibold">${fmtINR(t.total)}</td>
+              <td class="py-1.5 text-right font-bold ${t.type === 'DAMAGE' ? 'text-rose-600' : t.type === 'SALE' ? 'text-emerald-700' : 'text-slate-500'}">
+                ${t.type === 'SALE' ? '+' + fmtINR(t.profit) : (t.type === 'DAMAGE' ? '-' + fmtINR(t.total) : '₹0.00')}
+              </td>
+            </tr>`).join('');
+      document.getElementById('pdf-report-modal').classList.remove('hidden');
+    }
+
+    // ==================== 2. BILLING (DISCOUNT + DIRECT UDHAR) ====================
     function renderBillSearchResults() {
       const q = (document.getElementById('bill-product-search').value || '').trim().toLowerCase();
       const box = document.getElementById('bill-search-results');
       if (!q) { box.classList.add('hidden'); return; }
-
-      const matches = window.products.filter(p =>
-        (p.name || '').toLowerCase().includes(q) ||
-        (p.barcode || '').toLowerCase().includes(q)
-      ).slice(0, 15);
-
+      const matches = window.products.filter(p => (p.name || '').toLowerCase().includes(q) || (p.barcode || '').toLowerCase().includes(q)).slice(0, 15);
       box.innerHTML = matches.length === 0
         ? `<div class="p-3 text-xs text-slate-500 text-center">Koi product nahi mila.</div>`
         : matches.map(p => `
@@ -1562,8 +1779,7 @@
                 <div class="text-[11px] text-slate-500">Stock: ${p.stock} ${escapeHtml(p.unit || 'Pcs')} • Barcode: ${escapeHtml(p.barcode)}</div>
               </div>
               <div class="text-xs font-extrabold text-emerald-700 shrink-0">${fmtINR(p.sp)}</div>
-            </button>
-          `).join('');
+            </button>`).join('');
       box.classList.remove('hidden');
     }
 
@@ -1571,34 +1787,15 @@
       const p = window.products.find(x => x.id === prodId);
       if (!p) return;
       const existing = cart.find(c => c.id === p.id);
-      if (existing) {
-        existing.qty = Number((existing.qty + 1).toFixed(2));
-      } else {
-        cart.push({
-          id: p.id,
-          barcode: p.barcode,
-          name: p.name,
-          qty: 1,
-          unit: p.unit || 'Pcs',
-          price: Number(p.sp) || 0,
-          cp: Number(p.cp) || 0
-        });
-      }
+      if (existing) existing.qty = Number((existing.qty + 1).toFixed(2));
+      else cart.push({ id: p.id, barcode: p.barcode, name: p.name, qty: 1, unit: p.unit || 'Pcs', price: Number(p.sp) || 0, cp: Number(p.cp) || 0 });
       document.getElementById('bill-product-search').value = '';
       document.getElementById('bill-search-results').classList.add('hidden');
       renderCart();
     }
 
     function addManualCartItem() {
-      cart.push({
-        id: 'manual_' + Date.now(),
-        barcode: 'MANUAL',
-        name: 'Custom Item',
-        qty: 1,
-        unit: 'Pcs',
-        price: 0,
-        cp: 0
-      });
+      cart.push({ id: 'manual_' + Date.now(), barcode: 'MANUAL', name: 'Custom Item', qty: 1, unit: 'Pcs', price: 0, cp: 0 });
       renderCart();
     }
 
@@ -1606,6 +1803,7 @@
       document.getElementById('cart-count').textContent = cart.length;
       const container = document.getElementById('bill-cart-container');
       if (cart.length === 0) {
+        billPaidManuallyEdited = false;
         container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6 bg-slate-50 rounded-xl border border-dashed border-slate-300">Upar se item search karke cart mein jodein.</p>`;
         updateCartTotals();
         return;
@@ -1619,7 +1817,7 @@
           </div>
           <div class="grid grid-cols-3 gap-2">
             <div>
-              <label class="block text-[10px] font-semibold text-slate-500">Qty (Decimal OK)</label>
+              <label class="block text-[10px] font-semibold text-slate-500">Qty</label>
               <input type="number" step="any" min="0.01" value="${item.qty}" oninput="updateCartField(${idx}, 'qty', this.value)" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold outline-none" />
             </div>
             <div>
@@ -1633,11 +1831,8 @@
               <input type="number" step="any" min="0" value="${item.price}" oninput="updateCartField(${idx}, 'price', this.value)" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold outline-none" />
             </div>
           </div>
-          <div class="text-right text-xs font-extrabold text-slate-900">
-            Total: ${fmtINR(item.qty * item.price)}
-          </div>
-        </div>
-      `).join('');
+          <div class="text-right text-xs font-extrabold text-slate-900">Total: ${fmtINR(item.qty * item.price)}</div>
+        </div>`).join('');
       updateCartTotals();
     }
 
@@ -1648,92 +1843,122 @@
       updateCartTotals();
     }
 
-    function removeCartItem(idx) {
-      cart.splice(idx, 1);
-      renderCart();
+    function removeCartItem(idx) { cart.splice(idx, 1); renderCart(); }
+
+    function onBillPaidInput() {
+      billPaidManuallyEdited = true;
+      updateCartTotals();
+    }
+
+    function getCartCalculations() {
+      const subtotal = cart.reduce((s, i) => s + ((Number(i.qty) || 0) * (Number(i.price) || 0)), 0);
+      const rawProfit = cart.reduce((s, i) => s + ((Number(i.qty) || 0) * ((Number(i.price) || 0) - (Number(i.cp) || 0))), 0);
+      const discType = document.getElementById('bill-disc-type')?.value || 'amt';
+      const discVal = parseFloat(document.getElementById('bill-disc-val')?.value) || 0;
+      let discount = discType === 'pct' ? (subtotal * discVal) / 100 : discVal;
+      discount = Math.max(0, Math.min(subtotal, discount));
+      const total = Math.max(0, subtotal - discount);
+      const profit = rawProfit - discount;
+      const paidEl = document.getElementById('bill-paid-amt');
+      if (!billPaidManuallyEdited && paidEl) paidEl.value = total > 0 ? total.toFixed(2) : '';
+      const paid = (paidEl && paidEl.value !== '') ? (parseFloat(paidEl.value) || 0) : total;
+      const due = Math.max(0, total - paid);
+      return { subtotal, discount, total, profit, paid, due };
     }
 
     function updateCartTotals() {
-      const total = cart.reduce((s, i) => s + ((Number(i.qty) || 0) * (Number(i.price) || 0)), 0);
-      const profit = cart.reduce((s, i) => s + ((Number(i.qty) || 0) * ((Number(i.price) || 0) - (Number(i.cp) || 0))), 0);
-      document.getElementById('bill-grand-total').textContent = fmtINR(total);
-      document.getElementById('bill-est-profit').textContent = fmtINR(profit);
+      const c = getCartCalculations();
+      document.getElementById('bill-grand-total').textContent = fmtINR(c.total);
+      document.getElementById('bill-est-profit').textContent = fmtINR(c.profit);
+      document.getElementById('bill-due-amt').textContent = fmtINR(c.due);
+      document.getElementById('bill-disc-summary').textContent = c.discount > 0 ? `(Disc: -${fmtINR(c.discount)})` : '';
     }
 
     function completeBill() {
-      if (cart.length === 0) {
-        showToast('Cart khali hai! Pehle item add karein.', 'error');
+      if (cart.length === 0) { showToast('Cart khali hai! Pehle item add karein.', 'error'); return; }
+      const calc = getCartCalculations();
+      const custName = document.getElementById('bill-cust-name').value.trim();
+      const custPhone = document.getElementById('bill-cust-phone').value.trim();
+
+      if (calc.due > 0 && !custName) {
+        showToast('Udhar bill ke liye Customer Name daalna zaroori hai!', 'error');
+        document.getElementById('bill-cust-name').focus();
         return;
       }
-      const total = cart.reduce((s, i) => s + ((Number(i.qty) || 0) * (Number(i.price) || 0)), 0);
-      const profit = cart.reduce((s, i) => s + ((Number(i.qty) || 0) * ((Number(i.price) || 0) - (Number(i.cp) || 0))), 0);
-      const totalQty = cart.reduce((s, i) => s + (Number(i.qty) || 0), 0);
 
       cart.forEach(item => {
         const p = window.products.find(x => x.id === item.id);
         if (p) {
           p.stock = Math.max(0, Number(((Number(p.stock) || 0) - (Number(item.qty) || 0)).toFixed(3)));
-          if (window.firebaseSync?.auth?.currentUser) {
-            window.firebaseSync.saveProduct(p).catch(console.error);
-          }
+          if (window.firebaseSync?.auth?.currentUser) window.firebaseSync.saveProduct(p).catch(console.error);
         }
       });
 
       const billId = 'BILL-' + String(Date.now()).slice(-6);
+      const totalQty = cart.reduce((s, i) => s + (Number(i.qty) || 0), 0);
       const txn = {
-        id: 'bill_' + Date.now(),
-        billId,
-        timestamp: new Date().toISOString(),
-        type: 'SALE',
-        customerName: document.getElementById('bill-cust-name').value.trim(),
-        customerPhone: document.getElementById('bill-cust-phone').value.trim(),
+        id: 'bill_' + Date.now(), billId, timestamp: new Date().toISOString(), type: 'SALE',
+        customerName: custName, customerPhone: custPhone,
         items: cart.map(i => ({ ...i })),
         name: cart.map(i => `${i.name} (${i.qty} ${i.unit})`).join(', '),
-        qty: totalQty,
-        total,
-        profit
+        qty: totalQty, subtotal: calc.subtotal, discount: calc.discount,
+        total: calc.total, paidAmount: calc.paid, dueAmount: calc.due, profit: calc.profit
       };
+
+      // Direct Udhar Entry to Customer Udhar Khata (Works for BOTH Owner and Staff)
+      if (calc.due > 0 && custName) {
+        let cust = window.customers.find(x => x.name.toLowerCase() === custName.toLowerCase());
+        if (!cust) {
+          cust = { id: 'cust_' + Date.now(), name: custName, phone: custPhone, address: '', totalUdhar: 0, totalJama: 0, createdAt: new Date().toISOString() };
+          window.customers.unshift(cust);
+        }
+        cust.totalUdhar = (Number(cust.totalUdhar) || 0) + calc.due;
+        const entry = {
+          id: 'ce_' + Date.now(), customerId: cust.id, customerName: cust.name,
+          kind: 'UDHAR', amount: calc.due, note: `Bill ${billId} (${currentRole === 'staff' ? 'Staff' : 'Owner'})`,
+          date: todayISO(), timestamp: new Date().toISOString()
+        };
+        window.customerEntries.unshift(entry);
+        if (window.firebaseSync?.auth?.currentUser) {
+          window.firebaseSync.saveCustomer(cust).catch(console.error);
+          window.firebaseSync.saveCustomerEntry(entry).catch(console.error);
+        }
+      }
 
       window.transactions.unshift(txn);
       saveAllData();
-      if (window.firebaseSync?.auth?.currentUser) {
-        window.firebaseSync.saveTransaction(txn).catch(console.error);
-      }
+      if (window.firebaseSync?.auth?.currentUser) window.firebaseSync.saveTransaction(txn).catch(console.error);
 
       lastReceiptBill = txn;
-      cart = [];
+      cart = []; billPaidManuallyEdited = false;
       document.getElementById('bill-cust-name').value = '';
       document.getElementById('bill-cust-phone').value = '';
+      document.getElementById('bill-disc-val').value = 0;
+      document.getElementById('bill-paid-amt').value = '';
       renderCart();
       window.renderAll();
-      showToast(`Bill ${billId} saved!`);
+      showToast(calc.due > 0 ? `Bill ${billId} saved! ₹${calc.due.toFixed(0)} Udhar Khata mein add hua.` : `Bill ${billId} saved!`);
       openReceiptModal(txn);
     }
 
     function deleteSaleBill(txnId) {
+      if (currentRole === 'staff') { showToast('Staff bill delete nahi kar sakta.', 'error'); return; }
       const idx = window.transactions.findIndex(t => t.id === txnId);
       if (idx === -1) return;
       const txn = window.transactions[idx];
       if (!confirm(`Bill "${txn.billId}" delete karein? Iske saare items ka stock wapas inventory mein jur jayega.`)) return;
-
-      // Restore stock for each item
       if (Array.isArray(txn.items)) {
         txn.items.forEach(item => {
           const p = window.products.find(x => x.id === item.id);
           if (p) {
             p.stock = Number(((Number(p.stock) || 0) + (Number(item.qty) || 0)).toFixed(3));
-            if (window.firebaseSync?.auth?.currentUser) {
-              window.firebaseSync.saveProduct(p).catch(console.error);
-            }
+            if (window.firebaseSync?.auth?.currentUser) window.firebaseSync.saveProduct(p).catch(console.error);
           }
         });
       }
-
       window.transactions.splice(idx, 1);
       saveAllData();
-      if (window.firebaseSync?.auth?.currentUser) {
-        window.firebaseSync.deleteTransaction(txnId).catch(console.error);
-      }
+      if (window.firebaseSync?.auth?.currentUser) window.firebaseSync.deleteTransaction(txnId).catch(console.error);
       window.renderAll();
       showToast(`Bill ${txn.billId} delete ho gaya aur stock wapas jud gaya!`, 'info');
     }
@@ -1746,22 +1971,18 @@
         : sales.slice(0, 30).map(t => `
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
               <div class="min-w-0">
-                <div class="text-xs font-extrabold text-slate-900">${escapeHtml(t.billId)} • ${escapeHtml(t.customerName || 'Walk-in')}</div>
+                <div class="text-xs font-extrabold text-slate-900">${escapeHtml(t.billId)} • ${escapeHtml(t.customerName || 'Walk-in')} ${(Number(t.dueAmount) > 0) ? '<span class="text-rose-600">(Udhar ₹' + t.dueAmount + ')</span>' : ''}</div>
                 <div class="text-[11px] text-slate-500 truncate">${escapeHtml(t.name)}</div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
                 <span class="text-xs font-extrabold text-emerald-700 mr-1">${fmtINR(t.total)}</span>
                 <button onclick='openReceiptById("${escapeHtml(t.id)}")' class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[10px] font-bold">Receipt</button>
-                <button onclick='deleteSaleBill("${escapeHtml(t.id)}")' class="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-[10px] font-bold" title="Delete Bill & Restore Stock">🗑️</button>
+                ${currentRole === 'owner' ? `<button onclick='deleteSaleBill("${escapeHtml(t.id)}")' class="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-[10px] font-bold" title="Delete Bill">🗑️</button>` : ''}
               </div>
-            </div>
-          `).join('');
+            </div>`).join('');
     }
 
-    function openReceiptById(id) {
-      const txn = window.transactions.find(t => t.id === id);
-      if (txn) openReceiptModal(txn);
-    }
+    function openReceiptById(id) { const txn = window.transactions.find(t => t.id === id); if (txn) openReceiptModal(txn); }
 
     function openReceiptModal(txn) {
       lastReceiptBill = txn;
@@ -1772,15 +1993,26 @@
       document.getElementById('rcp-total').textContent = fmtINR(txn.total);
       document.getElementById('rcp-footer').textContent = window.settings.footerMsg || 'धन्यवाद! फिर पधारें।';
 
-      const items = txn.items || [];
-      document.getElementById('rcp-items').innerHTML = items.map(i => `
+      const discRow = document.getElementById('rcp-discount-row');
+      if (Number(txn.discount) > 0) {
+        discRow.classList.remove('hidden');
+        document.getElementById('rcp-discount-amt').textContent = '-' + fmtINR(txn.discount);
+      } else discRow.classList.add('hidden');
+
+      const pdRow = document.getElementById('rcp-paid-due-row');
+      if (Number(txn.dueAmount) > 0) {
+        pdRow.classList.remove('hidden');
+        document.getElementById('rcp-paid-amt').textContent = fmtINR(txn.paidAmount || 0);
+        document.getElementById('rcp-due-amt').textContent = fmtINR(txn.dueAmount);
+      } else pdRow.classList.add('hidden');
+
+      document.getElementById('rcp-items').innerHTML = (txn.items || []).map(i => `
         <tr>
           <td class="py-1.5 font-semibold">${escapeHtml(i.name)}</td>
           <td class="py-1.5 text-right">${i.qty} ${escapeHtml(i.unit || 'Pcs')}</td>
           <td class="py-1.5 text-right">${fmtINR(i.price)}</td>
           <td class="py-1.5 text-right font-bold">${fmtINR(i.qty * i.price)}</td>
-        </tr>
-      `).join('');
+        </tr>`).join('');
       document.getElementById('receipt-modal').classList.remove('hidden');
     }
 
@@ -1788,47 +2020,37 @@
       if (!lastReceiptBill) return;
       const b = lastReceiptBill;
       let msg = `*${window.settings.shopName}*\nBill: ${b.billId}\nDate: ${getLocalDateStr(b.timestamp)}\n\n`;
-      (b.items || []).forEach(i => {
-        msg += `- ${i.name}: ${i.qty} ${i.unit || 'Pcs'} x ₹${i.price} = ₹${(i.qty * i.price).toFixed(2)}\n`;
-      });
-      msg += `\n*Grand Total: ${fmtINR(b.total)}*\n${window.settings.footerMsg || ''}`;
+      (b.items || []).forEach(i => { msg += `- ${i.name}: ${i.qty} ${i.unit || 'Pcs'} x ₹${i.price} = ₹${(i.qty * i.price).toFixed(2)}\n`; });
+      if (Number(b.discount) > 0) msg += `Discount: -${fmtINR(b.discount)}\n`;
+      msg += `\n*Grand Total: ${fmtINR(b.total)}*\n`;
+      if (Number(b.dueAmount) > 0) msg += `Paid: ${fmtINR(b.paidAmount || 0)} | Udhar: ${fmtINR(b.dueAmount)}\n`;
+      msg += `${window.settings.footerMsg || ''}`;
       const phone = (b.customerPhone || '').replace(/\D/g, '');
-      const url = `https://wa.me/${phone ? '91' + phone.slice(-10) : ''}?text=${encodeURIComponent(msg)}`;
-      window.open(url, '_blank');
+      window.open(`https://wa.me/${phone ? '91' + phone.slice(-10) : ''}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
-    // ==================== 3. STOCK IN / INVENTORY ====================
+    // ==================== 3. STOCK IN / INVENTORY + DAMAGE / RETURN ====================
     function renderStockFormSearchResults() {
       const input = document.getElementById('stock-product-search');
       const clearBtn = document.getElementById('stock-search-clear-btn');
       const box = document.getElementById('stock-search-results');
       const q = (input.value || '').trim().toLowerCase();
-
       clearBtn.classList.toggle('hidden', !q);
       if (!q) { box.classList.add('hidden'); return; }
-
-      const matches = window.products.filter(p =>
-        (p.name || '').toLowerCase().includes(q) ||
-        (p.barcode || '').toLowerCase().includes(q) ||
-        (p.category || '').toLowerCase().includes(q)
-      ).slice(0, 15);
-
+      const matches = window.products.filter(p => (p.name || '').toLowerCase().includes(q) || (p.barcode || '').toLowerCase().includes(q) || (p.category || '').toLowerCase().includes(q)).slice(0, 15);
       box.innerHTML = matches.length === 0
         ? `<div class="p-3 text-xs text-slate-500 text-center">Koi existing product nahi mila.</div>`
         : matches.map(p => `
             <button type="button" onclick='selectProductForStockIn("${escapeHtml(p.id)}")' class="w-full text-left p-3 hover:bg-blue-50 flex items-center justify-between gap-2 transition">
               <div class="min-w-0">
                 <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(p.name)}</div>
-                <div class="text-[11px] text-slate-500">
-                  Stock: <strong class="text-slate-800">${p.stock} ${escapeHtml(p.unit || 'Pcs')}</strong> • ${escapeHtml(p.category || 'General')} • ${escapeHtml(p.barcode)}
-                </div>
+                <div class="text-[11px] text-slate-500">Stock: <strong class="text-slate-800">${p.stock} ${escapeHtml(p.unit || 'Pcs')}</strong> • ${escapeHtml(p.barcode)}</div>
               </div>
               <div class="text-right text-[11px] shrink-0">
                 <div class="font-bold text-slate-700">CP: ${fmtINR(p.cp)}</div>
                 <div class="font-extrabold text-emerald-700">SP: ${fmtINR(p.sp)}</div>
               </div>
-            </button>
-          `).join('');
+            </button>`).join('');
       box.classList.remove('hidden');
     }
 
@@ -1841,21 +2063,17 @@
       document.getElementById('stock-search-clear-btn').classList.remove('hidden');
       document.getElementById('stock-selected-badge-text').textContent = `Selected: ${p.name} (Current Stock: ${p.stock} ${p.unit || 'Pcs'})`;
       document.getElementById('stock-selected-badge').classList.remove('hidden');
-      const qtyInput = document.getElementById('prod-stock');
-      if (qtyInput) { qtyInput.focus(); qtyInput.select(); }
+      document.getElementById('prod-stock')?.focus();
     }
 
-    function clearStockSearchSelection() {
-      resetStockForm();
-    }
+    function clearStockSearchSelection() { resetStockForm(); }
 
     function handleStockSave(e) {
       e.preventDefault();
       const editId = document.getElementById('prod-edit-id').value;
       const barcode = document.getElementById('prod-barcode').value.trim() || ('NO-BC-' + Date.now());
       const data = {
-        id: editId || barcode,
-        barcode,
+        id: editId || barcode, barcode,
         name: document.getElementById('prod-name').value.trim(),
         category: document.getElementById('prod-category').value.trim() || 'General',
         cp: parseFloat(document.getElementById('prod-cp').value) || 0,
@@ -1864,7 +2082,6 @@
         unit: document.getElementById('prod-unit').value || 'Pcs',
         lowStockThreshold: parseFloat(document.getElementById('prod-threshold').value) || 1
       };
-
       if (editId) {
         const idx = window.products.findIndex(p => p.id === editId);
         if (idx !== -1) window.products[idx] = data;
@@ -1896,9 +2113,7 @@
       }
 
       saveAllData();
-      if (window.firebaseSync?.auth?.currentUser) {
-        window.firebaseSync.saveProduct(data).catch(console.error);
-      }
+      if (window.firebaseSync?.auth?.currentUser) window.firebaseSync.saveProduct(data).catch(console.error);
       resetStockForm();
       window.renderAll();
     }
@@ -1931,6 +2146,67 @@
       document.getElementById('prod-save-btn').textContent = '💾 Save Product';
     }
 
+    function openDamageModal(id) {
+      const p = window.products.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('dmg-prod-id').value = p.id;
+      document.getElementById('dmg-prod-name').textContent = `${p.name} (Stock: ${p.stock} ${p.unit || 'Pcs'})`;
+      document.getElementById('dmg-type').value = 'DAMAGE';
+      document.getElementById('dmg-qty').value = 1;
+      document.getElementById('dmg-cp').value = p.cp || 0;
+      document.getElementById('dmg-note').value = '';
+      calcDamageLoss();
+      document.getElementById('damage-modal').classList.remove('hidden');
+    }
+
+    function calcDamageLoss() {
+      const type = document.getElementById('dmg-type').value;
+      const qty = parseFloat(document.getElementById('dmg-qty').value) || 0;
+      const cp = parseFloat(document.getElementById('dmg-cp').value) || 0;
+      const box = document.getElementById('dmg-impact-box');
+      if (type === 'DAMAGE') {
+        box.className = 'bg-rose-50 rounded-xl p-3 border border-rose-200 text-xs font-bold text-rose-800';
+        box.textContent = `Damage: Stock se ${qty} ghatega aur Profit se ${fmtINR(qty * cp)} (Cost Price) less hoga.`;
+      } else {
+        box.className = 'bg-amber-50 rounded-xl p-3 border border-amber-200 text-xs font-bold text-amber-800';
+        box.textContent = `Return: Sirf Stock se ${qty} ghatega. Profit par koi asar nahi padega (₹0.00 loss).`;
+      }
+    }
+
+    function submitDamageReturn(e) {
+      e.preventDefault();
+      const id = document.getElementById('dmg-prod-id').value;
+      const p = window.products.find(x => x.id === id);
+      if (!p) return;
+      const type = document.getElementById('dmg-type').value;
+      const qty = parseFloat(document.getElementById('dmg-qty').value) || 0;
+      const cp = Number(p.cp) || 0;
+      const note = document.getElementById('dmg-note').value.trim();
+
+      p.stock = Math.max(0, Number(((Number(p.stock) || 0) - qty).toFixed(3)));
+      const total = qty * cp;
+      const txn = {
+        id: (type === 'DAMAGE' ? 'dmg_' : 'ret_') + Date.now(),
+        timestamp: new Date().toISOString(),
+        type, barcode: p.barcode,
+        name: `${p.name} (${qty} ${p.unit || 'Pcs'})${note ? ' - ' + note : ''}`,
+        qty, price: cp, total,
+        profit: type === 'DAMAGE' ? -total : 0
+      };
+
+      window.transactions.unshift(txn);
+      saveAllData();
+      if (window.firebaseSync?.auth?.currentUser) {
+        window.firebaseSync.saveProduct(p).catch(console.error);
+        window.firebaseSync.saveTransaction(txn).catch(console.error);
+      }
+      closeModal('damage-modal');
+      window.renderAll();
+      showToast(type === 'DAMAGE'
+        ? `Damage saved! Stock se -${qty} aur Profit se -${fmtINR(total)} ghata.`
+        : `Return saved! Sirf stock se -${qty} ghata.`, 'info');
+    }
+
     function renderInventory() {
       const cats = [...new Set(window.products.map(p => p.category || 'General'))].sort();
       const catSelect = document.getElementById('inv-cat-filter');
@@ -1939,12 +2215,7 @@
       catSelect.value = prevCat;
 
       const q = (document.getElementById('inv-search').value || '').toLowerCase();
-      const filtered = window.products.filter(p => {
-        const matchQ = (p.name || '').toLowerCase().includes(q) || (p.barcode || '').toLowerCase().includes(q);
-        const matchC = !prevCat || (p.category || 'General') === prevCat;
-        return matchQ && matchC;
-      });
-
+      const filtered = window.products.filter(p => ((p.name || '').toLowerCase().includes(q) || (p.barcode || '').toLowerCase().includes(q)) && (!prevCat || (p.category || 'General') === prevCat));
       document.getElementById('inv-list-count').textContent = filtered.length;
       const container = document.getElementById('inventory-list');
       if (filtered.length === 0) {
@@ -1967,11 +2238,11 @@
               </div>
             </div>
             <div class="flex flex-col gap-1 shrink-0">
-              <button onclick='openRestockModal("${escapeHtml(p.id)}")' class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-bold">+Stock</button>
-              <button onclick='editProduct("${escapeHtml(p.id)}")' class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800 text-[11px] font-bold">Edit</button>
+              <button onclick='openRestockModal("${escapeHtml(p.id)}")' class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-[10px] font-bold">+Stock</button>
+              <button onclick='openDamageModal("${escapeHtml(p.id)}")' class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-bold">Dmg/Ret</button>
+              <button onclick='editProduct("${escapeHtml(p.id)}")' class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800 text-[10px] font-bold">Edit</button>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
     }
 
@@ -1983,8 +2254,7 @@
       document.getElementById('restock-qty').value = 1;
       document.getElementById('restock-cp').value = p.cp || 0;
       document.getElementById('restock-mode').value = 'CASH';
-      const supSel = document.getElementById('restock-supplier');
-      supSel.innerHTML = `<option value="">Walk-in / Self</option>` + window.suppliers.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join('');
+      document.getElementById('restock-supplier').innerHTML = `<option value="">Walk-in / Self</option>` + window.suppliers.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join('');
       calcRestockTotal();
       document.getElementById('restock-modal').classList.remove('hidden');
     }
@@ -1992,78 +2262,49 @@
     function calcRestockTotal() {
       const qty = parseFloat(document.getElementById('restock-qty').value) || 0;
       const cp = parseFloat(document.getElementById('restock-cp').value) || 0;
-      const total = qty * cp;
-      document.getElementById('restock-total').textContent = fmtINR(total);
-      if (document.getElementById('restock-mode').value === 'CASH') {
-        document.getElementById('restock-paid').value = total;
-      }
+      document.getElementById('restock-total').textContent = fmtINR(qty * cp);
+      if (document.getElementById('restock-mode').value === 'CASH') document.getElementById('restock-paid').value = qty * cp;
       calcRestockDue();
     }
 
     function onRestockModeChange() {
-      const qty = parseFloat(document.getElementById('restock-qty').value) || 0;
-      const cp = parseFloat(document.getElementById('restock-cp').value) || 0;
-      const total = qty * cp;
+      const total = (parseFloat(document.getElementById('restock-qty').value) || 0) * (parseFloat(document.getElementById('restock-cp').value) || 0);
       document.getElementById('restock-paid').value = document.getElementById('restock-mode').value === 'CASH' ? total : 0;
       calcRestockDue();
     }
 
     function calcRestockDue() {
-      const qty = parseFloat(document.getElementById('restock-qty').value) || 0;
-      const cp = parseFloat(document.getElementById('restock-cp').value) || 0;
-      const total = qty * cp;
+      const total = (parseFloat(document.getElementById('restock-qty').value) || 0) * (parseFloat(document.getElementById('restock-cp').value) || 0);
       const paid = parseFloat(document.getElementById('restock-paid').value) || 0;
       document.getElementById('restock-due').textContent = fmtINR(Math.max(0, total - paid));
     }
 
     function submitRestock(e) {
       e.preventDefault();
-      const id = document.getElementById('restock-prod-id').value;
-      const p = window.products.find(x => x.id === id);
+      const p = window.products.find(x => x.id === document.getElementById('restock-prod-id').value);
       if (!p) return;
-
       const qty = parseFloat(document.getElementById('restock-qty').value) || 0;
       const cp = parseFloat(document.getElementById('restock-cp').value) || 0;
       const total = qty * cp;
       const paid = parseFloat(document.getElementById('restock-paid').value) || 0;
-      const due = Math.max(0, total - paid);
       const supId = document.getElementById('restock-supplier').value;
       const sup = window.suppliers.find(s => s.id === supId);
-
       p.stock = Number(((Number(p.stock) || 0) + qty).toFixed(3));
       p.cp = cp;
-      if (window.firebaseSync?.auth?.currentUser) {
-        window.firebaseSync.saveProduct(p).catch(console.error);
-      }
-
       if (sup) {
         sup.totalBilled = (Number(sup.totalBilled) || 0) + total;
         sup.totalPaid = (Number(sup.totalPaid) || 0) + paid;
-        if (window.firebaseSync?.auth?.currentUser) {
-          window.firebaseSync.saveSupplier(sup).catch(console.error);
-        }
+        if (window.firebaseSync?.auth?.currentUser) window.firebaseSync.saveSupplier(sup).catch(console.error);
       }
-
       const txn = {
-        id: 'tx_' + Date.now(),
-        timestamp: new Date().toISOString(),
-        type: 'PURCHASE',
-        barcode: p.barcode,
-        name: p.name,
-        qty,
-        price: cp,
-        total,
-        paidAmount: paid,
-        dueAmount: due,
-        paymentMode: document.getElementById('restock-mode').value,
-        supplierId: supId,
-        supplierName: sup ? sup.name : 'Walk-in / Self',
-        profit: 0
+        id: 'tx_' + Date.now(), timestamp: new Date().toISOString(), type: 'PURCHASE',
+        barcode: p.barcode, name: p.name, qty, price: cp, total, paidAmount: paid, dueAmount: Math.max(0, total - paid),
+        paymentMode: document.getElementById('restock-mode').value, supplierId: supId, supplierName: sup ? sup.name : 'Walk-in / Self', profit: 0
       };
-
       window.transactions.unshift(txn);
       saveAllData();
       if (window.firebaseSync?.auth?.currentUser) {
+        window.firebaseSync.saveProduct(p).catch(console.error);
         window.firebaseSync.saveTransaction(txn).catch(console.error);
       }
       closeModal('restock-modal');
@@ -2075,156 +2316,75 @@
     function handleAddMahajan(e) {
       e.preventDefault();
       const sup = {
-        id: 'sup_' + Date.now(),
-        name: document.getElementById('sup-name').value.trim(),
-        phone: document.getElementById('sup-phone').value.trim(),
-        address: document.getElementById('sup-address').value.trim(),
-        totalBilled: 0,
-        totalPaid: 0,
-        createdAt: new Date().toISOString()
+        id: 'sup_' + Date.now(), name: document.getElementById('sup-name').value.trim(),
+        phone: document.getElementById('sup-phone').value.trim(), address: document.getElementById('sup-address').value.trim(),
+        totalBilled: 0, totalPaid: 0, createdAt: new Date().toISOString()
       };
-      window.suppliers.unshift(sup);
-      saveAllData();
-      if (window.firebaseSync?.auth?.currentUser) {
-        window.firebaseSync.saveSupplier(sup).catch(console.error);
-      }
-      document.getElementById('mahajan-form').reset();
-      window.renderAll();
-      showToast('Naya Mahajan add ho gaya!');
+      window.suppliers.unshift(sup); saveAllData();
+      if (window.firebaseSync?.auth?.currentUser) window.firebaseSync.saveSupplier(sup).catch(console.error);
+      document.getElementById('mahajan-form').reset(); window.renderAll(); showToast('Naya Mahajan add ho gaya!');
     }
 
     function openDirectHisabModal(supId, type) {
-      const s = window.suppliers.find(x => x.id === supId);
-      if (!s) return;
+      const s = window.suppliers.find(x => x.id === supId); if (!s) return;
       document.getElementById('hisab-sup-id').value = s.id;
       document.getElementById('hisab-type').value = type;
       document.getElementById('hisab-sup-name').textContent = s.name;
       document.getElementById('hisab-amount').value = '';
       document.getElementById('hisab-date').value = todayISO();
       document.getElementById('hisab-note').value = '';
-
-      if (type === 'bill') {
-        document.getElementById('hisab-modal-title').textContent = '+ Maal Liya (Baki Badhao)';
-        document.getElementById('hisab-mode-wrap').classList.add('hidden');
-        document.getElementById('hisab-submit-btn').className = 'w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm shadow';
-      } else {
-        document.getElementById('hisab-modal-title').textContent = '- Payment Diya (Baki Ghatao)';
-        document.getElementById('hisab-mode-wrap').classList.remove('hidden');
-        document.getElementById('hisab-submit-btn').className = 'w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow';
-      }
+      document.getElementById('hisab-modal-title').textContent = type === 'bill' ? '+ Maal Liya (Baki Badhao)' : '- Payment Diya (Baki Ghatao)';
+      document.getElementById('hisab-mode-wrap').classList.toggle('hidden', type === 'bill');
+      document.getElementById('hisab-submit-btn').className = type === 'bill'
+        ? 'w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm shadow'
+        : 'w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow';
       document.getElementById('direct-hisab-modal').classList.remove('hidden');
     }
 
     function submitDirectHisab(e) {
       e.preventDefault();
-      const supId = document.getElementById('hisab-sup-id').value;
+      const s = window.suppliers.find(x => x.id === document.getElementById('hisab-sup-id').value);
       const type = document.getElementById('hisab-type').value;
       const amount = parseFloat(document.getElementById('hisab-amount').value) || 0;
       const date = document.getElementById('hisab-date').value || todayISO();
       const note = document.getElementById('hisab-note').value.trim();
-      const s = window.suppliers.find(x => x.id === supId);
       if (!s || amount <= 0) return;
-
       if (type === 'bill') {
         s.totalBilled = (Number(s.totalBilled) || 0) + amount;
-        const txn = {
-          id: 'tx_' + Date.now(),
-          timestamp: new Date(date).toISOString(),
-          type: 'PURCHASE',
-          barcode: 'DIRECT',
-          name: note || 'Direct Maal / Hisab',
-          qty: 1,
-          price: amount,
-          total: amount,
-          paidAmount: 0,
-          dueAmount: amount,
-          paymentMode: 'CREDIT',
-          supplierId: s.id,
-          supplierName: s.name,
-          profit: 0
-        };
+        const txn = { id: 'tx_' + Date.now(), timestamp: new Date(date).toISOString(), type: 'PURCHASE', barcode: 'DIRECT', name: note || 'Direct Maal / Hisab', qty: 1, price: amount, total: amount, paidAmount: 0, dueAmount: amount, paymentMode: 'CREDIT', supplierId: s.id, supplierName: s.name, profit: 0 };
         window.transactions.unshift(txn);
-        if (window.firebaseSync?.auth?.currentUser) {
-          window.firebaseSync.saveTransaction(txn).catch(console.error);
-        }
-        showToast(`${s.name}: +₹${amount} Baki add ho gaya!`);
+        if (window.firebaseSync?.auth?.currentUser) window.firebaseSync.saveTransaction(txn).catch(console.error);
       } else {
         s.totalPaid = (Number(s.totalPaid) || 0) + amount;
-        const pay = {
-          id: 'pay_' + Date.now(),
-          supplierId: s.id,
-          supplierName: s.name,
-          amount,
-          mode: document.getElementById('hisab-mode').value,
-          note,
-          date,
-          timestamp: new Date().toISOString()
-        };
+        const pay = { id: 'pay_' + Date.now(), supplierId: s.id, supplierName: s.name, amount, mode: document.getElementById('hisab-mode').value, note, date, timestamp: new Date().toISOString() };
         window.supplierPayments.unshift(pay);
-        if (window.firebaseSync?.auth?.currentUser) {
-          window.firebaseSync.savePayment(pay).catch(console.error);
-        }
-        showToast(`${s.name}: -₹${amount} Payment save ho gaya!`);
+        if (window.firebaseSync?.auth?.currentUser) window.firebaseSync.savePayment(pay).catch(console.error);
       }
-
       saveAllData();
-      if (window.firebaseSync?.auth?.currentUser) {
-        window.firebaseSync.saveSupplier(s).catch(console.error);
-      }
-      closeModal('direct-hisab-modal');
-      window.renderAll();
+      if (window.firebaseSync?.auth?.currentUser) window.firebaseSync.saveSupplier(s).catch(console.error);
+      closeModal('direct-hisab-modal'); window.renderAll(); showToast('Mahajan entry saved!');
     }
 
     function openSupplierHistory(supId) {
-      const s = window.suppliers.find(x => x.id === supId);
-      if (!s) return;
+      const s = window.suppliers.find(x => x.id === supId); if (!s) return;
       document.getElementById('hist-modal-heading').textContent = 'Mahajan History';
       document.getElementById('sup-hist-name').textContent = s.name;
-
-      const supTxns = window.transactions
-        .filter(t => t.type === 'PURCHASE' && t.supplierId === s.id)
-        .map(t => ({
-          kind: 'PURCHASE',
-          date: getLocalDateStr(t.timestamp),
-          title: t.name || 'Maal Khareed',
-          sub: `${t.paymentMode || 'CREDIT'}`,
-          amount: Number(t.total) || 0,
-          ts: t.timestamp || ''
-        }));
-
-      const supPays = window.supplierPayments
-        .filter(p => p.supplierId === s.id)
-        .map(p => ({
-          kind: 'PAYMENT',
-          date: p.date || getLocalDateStr(p.timestamp),
-          title: p.note || 'Payment Diya',
-          sub: p.mode || 'Cash',
-          amount: Number(p.amount) || 0,
-          ts: p.timestamp || ''
-        }));
-
-      const combined = [...supTxns, ...supPays].sort((a, b) => (b.ts || '').localeCompare(a.ts || ''));
-      const listEl = document.getElementById('sup-hist-list');
-
-      listEl.innerHTML = combined.length === 0
+      const combined = [
+        ...window.transactions.filter(t => t.type === 'PURCHASE' && t.supplierId === s.id).map(t => ({ kind: 'PURCHASE', date: getLocalDateStr(t.timestamp), title: t.name, sub: t.paymentMode || 'CREDIT', amount: Number(t.total) || 0, ts: t.timestamp || '' })),
+        ...window.supplierPayments.filter(p => p.supplierId === s.id).map(p => ({ kind: 'PAYMENT', date: p.date || getLocalDateStr(p.timestamp), title: p.note || 'Payment Diya', sub: p.mode || 'Cash', amount: Number(p.amount) || 0, ts: p.timestamp || '' }))
+      ].sort((a, b) => (b.ts || '').localeCompare(a.ts || ''));
+      document.getElementById('sup-hist-list').innerHTML = combined.length === 0
         ? `<p class="text-xs text-slate-400 text-center py-6">Is mahajan ka abhi koi hisab nahi hai.</p>`
         : combined.map(item => `
-          <div class="p-3 rounded-xl border ${item.kind === 'PURCHASE' ? 'bg-rose-50/60 border-rose-200' : 'bg-emerald-50/60 border-emerald-200'} flex items-center justify-between gap-2 text-xs">
-            <div class="min-w-0">
-              <div class="font-bold text-slate-900 truncate">${escapeHtml(item.title)}</div>
-              <div class="text-[11px] text-slate-500">${escapeHtml(item.date)} • ${escapeHtml(item.sub)}</div>
-            </div>
-            <div class="font-extrabold shrink-0 ${item.kind === 'PURCHASE' ? 'text-rose-700' : 'text-emerald-700'}">
-              ${item.kind === 'PURCHASE' ? '+' : '-'}${fmtINR(item.amount)}
-            </div>
-          </div>
-        `).join('');
+            <div class="p-3 rounded-xl border ${item.kind === 'PURCHASE' ? 'bg-rose-50/60 border-rose-200' : 'bg-emerald-50/60 border-emerald-200'} flex items-center justify-between gap-2 text-xs">
+              <div class="min-w-0"><div class="font-bold text-slate-900 truncate">${escapeHtml(item.title)}</div><div class="text-[11px] text-slate-500">${escapeHtml(item.date)} • ${escapeHtml(item.sub)}</div></div>
+              <div class="font-extrabold shrink-0 ${item.kind === 'PURCHASE' ? 'text-rose-700' : 'text-emerald-700'}">${item.kind === 'PURCHASE' ? '+' : '-'}${fmtINR(item.amount)}</div>
+            </div>`).join('');
       document.getElementById('sup-history-modal').classList.remove('hidden');
     }
 
     function openDeleteSupplierModal(supId) {
-      const s = window.suppliers.find(x => x.id === supId);
-      if (!s) return;
+      const s = window.suppliers.find(x => x.id === supId); if (!s) return;
       document.getElementById('del-sup-id').value = s.id;
       document.getElementById('del-sup-name').textContent = s.name;
       document.getElementById('delete-sup-modal').classList.remove('hidden');
@@ -2235,67 +2395,44 @@
       const idx = window.suppliers.findIndex(x => x.id === supId);
       if (idx === -1) { closeModal('delete-sup-modal'); return; }
       const deletedName = window.suppliers[idx].name;
-      window.suppliers.splice(idx, 1);
-      saveAllData();
-      if (window.firebaseSync?.auth?.currentUser) {
-        window.firebaseSync.deleteSupplier(supId).catch(console.error);
-      }
-      closeModal('delete-sup-modal');
-      window.renderAll();
-      showToast(`Mahajan "${deletedName}" delete ho gaya!`, 'info');
+      window.suppliers.splice(idx, 1); saveAllData();
+      if (window.firebaseSync?.auth?.currentUser) window.firebaseSync.deleteSupplier(supId).catch(console.error);
+      closeModal('delete-sup-modal'); window.renderAll(); showToast(`Mahajan "${deletedName}" delete ho gaya!`, 'info');
     }
 
     function renderMahajans() {
       document.getElementById('sup-count').textContent = window.suppliers.length;
       let totalBaki = 0;
       const el = document.getElementById('mahajan-list');
-      if (window.suppliers.length === 0) {
-        el.innerHTML = `<p class="text-xs text-slate-400 text-center py-6 bg-white rounded-2xl border border-slate-200 col-span-full">Abhi koi mahajan nahi hai.</p>`;
-        document.getElementById('sup-total-baki').textContent = fmtINR(0);
-      } else {
-        el.innerHTML = window.suppliers.map(s => {
-          const billed = Number(s.totalBilled) || 0;
-          const paid = Number(s.totalPaid) || 0;
-          const baki = billed - paid;
-          totalBaki += baki;
-          return `
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
-              <div class="flex items-start justify-between gap-2">
-                <div class="min-w-0">
-                  <h4 class="text-base font-extrabold text-slate-900 truncate">${escapeHtml(s.name)}</h4>
-                  <p class="text-xs text-slate-500">${escapeHtml(s.phone || '')}${s.address ? ' • ' + escapeHtml(s.address) : ''}</p>
-                </div>
-                <div class="flex items-start gap-2 shrink-0">
-                  <div class="text-right">
-                    <div class="text-[10px] font-bold uppercase text-slate-500">Baki</div>
-                    <div class="text-lg font-extrabold ${baki > 0 ? 'text-rose-600' : 'text-emerald-600'}">${fmtINR(baki)}</div>
+      el.innerHTML = window.suppliers.length === 0
+        ? `<p class="text-xs text-slate-400 text-center py-6 bg-white rounded-2xl border border-slate-200 col-span-full">Abhi koi mahajan nahi hai.</p>`
+        : window.suppliers.map(s => {
+            const billed = Number(s.totalBilled) || 0, paid = Number(s.totalPaid) || 0, baki = billed - paid;
+            totalBaki += baki;
+            return `
+              <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0"><h4 class="text-base font-extrabold text-slate-900 truncate">${escapeHtml(s.name)}</h4><p class="text-xs text-slate-500">${escapeHtml(s.phone || '')}${s.address ? ' • ' + escapeHtml(s.address) : ''}</p></div>
+                  <div class="flex items-start gap-2 shrink-0">
+                    <div class="text-right"><div class="text-[10px] font-bold uppercase text-slate-500">Baki</div><div class="text-lg font-extrabold ${baki > 0 ? 'text-rose-600' : 'text-emerald-600'}">${fmtINR(baki)}</div></div>
+                    <button type="button" onclick='openDeleteSupplierModal("${escapeHtml(s.id)}")' class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center text-sm" title="Delete">🗑️</button>
                   </div>
-                  <button type="button" onclick='openDeleteSupplierModal("${escapeHtml(s.id)}")' class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center text-sm transition active:scale-95" title="Delete Mahajan">
-                    🗑️
-                  </button>
                 </div>
-              </div>
-              <div class="flex justify-between text-[11px] text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg">
-                <span>Total Billed: <strong>${fmtINR(billed)}</strong></span>
-                <span>Total Paid: <strong>${fmtINR(paid)}</strong></span>
-              </div>
-              <div class="grid grid-cols-3 gap-1.5">
-                <button onclick='openDirectHisabModal("${escapeHtml(s.id)}", "bill")' class="py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold">+ Maal Liya</button>
-                <button onclick='openDirectHisabModal("${escapeHtml(s.id)}", "pay")' class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">- Payment</button>
-                <button onclick='openSupplierHistory("${escapeHtml(s.id)}")' class="py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-[11px] font-bold">History</button>
-              </div>
-            </div>
-          `;
-        }).join('');
-        document.getElementById('sup-total-baki').textContent = fmtINR(totalBaki);
-      }
+                <div class="flex justify-between text-[11px] text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg"><span>Total Billed: <strong>${fmtINR(billed)}</strong></span><span>Total Paid: <strong>${fmtINR(paid)}</strong></span></div>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button onclick='openDirectHisabModal("${escapeHtml(s.id)}", "bill")' class="py-2 rounded-xl bg-rose-600 text-white text-[11px] font-bold">+ Maal Liya</button>
+                  <button onclick='openDirectHisabModal("${escapeHtml(s.id)}", "pay")' class="py-2 rounded-xl bg-emerald-600 text-white text-[11px] font-bold">- Payment</button>
+                  <button onclick='openSupplierHistory("${escapeHtml(s.id)}")' class="py-2 rounded-xl bg-slate-200 text-slate-800 text-[11px] font-bold">History</button>
+                </div>
+              </div>`;
+          }).join('');
+      document.getElementById('sup-total-baki').textContent = fmtINR(totalBaki);
 
-      // Auto-populate Mahajan dropdown in main Stock In form
       const prodSupSel = document.getElementById('prod-supplier');
       if (prodSupSel) {
-        const prevSup = prodSupSel.value;
+        const prev = prodSupSel.value;
         prodSupSel.innerHTML = `<option value="">Walk-in / Self</option>` + window.suppliers.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join('');
-        prodSupSel.value = prevSup;
+        prodSupSel.value = prev;
       }
     }
 
@@ -2303,300 +2440,193 @@
     function handleAddCustomer(e) {
       e.preventDefault();
       const cust = {
-        id: 'cust_' + Date.now(),
-        name: document.getElementById('cust-name').value.trim(),
-        phone: document.getElementById('cust-phone').value.trim(),
-        address: document.getElementById('cust-address').value.trim(),
-        totalUdhar: 0,
-        totalJama: 0,
-        createdAt: new Date().toISOString()
+        id: 'cust_' + Date.now(), name: document.getElementById('cust-name').value.trim(),
+        phone: document.getElementById('cust-phone').value.trim(), address: document.getElementById('cust-address').value.trim(),
+        totalUdhar: 0, totalJama: 0, createdAt: new Date().toISOString()
       };
-      window.customers.unshift(cust);
-      saveAllData();
-      if (window.firebaseSync?.auth?.currentUser) {
-        window.firebaseSync.saveCustomer(cust).catch(console.error);
-      }
-      document.getElementById('customer-form').reset();
-      window.renderAll();
-      showToast('Naya Customer add ho gaya!');
+      window.customers.unshift(cust); saveAllData();
+      if (window.firebaseSync?.auth?.currentUser) window.firebaseSync.saveCustomer(cust).catch(console.error);
+      document.getElementById('customer-form').reset(); window.renderAll(); showToast('Naya Customer add ho gaya!');
     }
 
     function openCustomerHisabModal(custId, type) {
-      const c = window.customers.find(x => x.id === custId);
-      if (!c) return;
+      const c = window.customers.find(x => x.id === custId); if (!c) return;
       document.getElementById('cust-hisab-id').value = c.id;
       document.getElementById('cust-hisab-type').value = type;
       document.getElementById('cust-hisab-name').textContent = c.name;
       document.getElementById('cust-hisab-amount').value = '';
       document.getElementById('cust-hisab-date').value = todayISO();
       document.getElementById('cust-hisab-note').value = '';
-
-      if (type === 'udhar') {
-        document.getElementById('cust-hisab-title').textContent = '+ Udhar Diya (Baki Badhao)';
-        document.getElementById('cust-hisab-submit-btn').className = 'w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm shadow';
-      } else {
-        document.getElementById('cust-hisab-title').textContent = '- Jama Liya (Baki Ghatao)';
-        document.getElementById('cust-hisab-submit-btn').className = 'w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow';
-      }
+      document.getElementById('cust-hisab-title').textContent = type === 'udhar' ? '+ Udhar Diya (Baki Badhao)' : '- Jama Liya (Baki Ghatao)';
+      document.getElementById('cust-hisab-submit-btn').className = type === 'udhar'
+        ? 'w-full py-3 rounded-xl bg-rose-600 text-white font-extrabold text-sm shadow'
+        : 'w-full py-3 rounded-xl bg-emerald-600 text-white font-extrabold text-sm shadow';
       document.getElementById('cust-hisab-modal').classList.remove('hidden');
     }
 
     function submitCustomerHisab(e) {
       e.preventDefault();
-      const custId = document.getElementById('cust-hisab-id').value;
+      const c = window.customers.find(x => x.id === document.getElementById('cust-hisab-id').value);
       const type = document.getElementById('cust-hisab-type').value;
       const amount = parseFloat(document.getElementById('cust-hisab-amount').value) || 0;
       const date = document.getElementById('cust-hisab-date').value || todayISO();
       const note = document.getElementById('cust-hisab-note').value.trim();
-      const c = window.customers.find(x => x.id === custId);
       if (!c || amount <= 0) return;
-
-      if (type === 'udhar') {
-        c.totalUdhar = (Number(c.totalUdhar) || 0) + amount;
-        showToast(`${c.name}: +₹${amount} Udhar add ho gaya!`);
-      } else {
-        c.totalJama = (Number(c.totalJama) || 0) + amount;
-        showToast(`${c.name}: -₹${amount} Jama save ho gaya!`);
-      }
-
-      const entry = {
-        id: 'ce_' + Date.now(),
-        customerId: c.id,
-        customerName: c.name,
-        kind: type === 'udhar' ? 'UDHAR' : 'JAMA',
-        amount,
-        note: note || (type === 'udhar' ? 'Udhar Diya' : 'Jama Rashi'),
-        date,
-        timestamp: new Date().toISOString()
-      };
-      window.customerEntries.unshift(entry);
-
-      saveAllData();
+      if (type === 'udhar') c.totalUdhar = (Number(c.totalUdhar) || 0) + amount;
+      else c.totalJama = (Number(c.totalJama) || 0) + amount;
+      const entry = { id: 'ce_' + Date.now(), customerId: c.id, customerName: c.name, kind: type === 'udhar' ? 'UDHAR' : 'JAMA', amount, note: note || (type === 'udhar' ? 'Udhar Diya' : 'Jama Rashi'), date, timestamp: new Date().toISOString() };
+      window.customerEntries.unshift(entry); saveAllData();
       if (window.firebaseSync?.auth?.currentUser) {
         window.firebaseSync.saveCustomer(c).catch(console.error);
         window.firebaseSync.saveCustomerEntry(entry).catch(console.error);
       }
-      closeModal('cust-hisab-modal');
-      window.renderAll();
+      closeModal('cust-hisab-modal'); window.renderAll(); showToast('Customer entry saved!');
     }
 
     function openCustomerHistory(custId) {
-      const c = window.customers.find(x => x.id === custId);
-      if (!c) return;
+      const c = window.customers.find(x => x.id === custId); if (!c) return;
       document.getElementById('hist-modal-heading').textContent = 'Customer Udhar History';
       document.getElementById('sup-hist-name').textContent = c.name;
-
       const entries = window.customerEntries.filter(e => e.customerId === c.id);
-      const listEl = document.getElementById('sup-hist-list');
-      listEl.innerHTML = entries.length === 0
+      document.getElementById('sup-hist-list').innerHTML = entries.length === 0
         ? `<p class="text-xs text-slate-400 text-center py-6">Is customer ka abhi koi hisab nahi hai.</p>`
         : entries.map(item => `
-          <div class="p-3 rounded-xl border ${item.kind === 'UDHAR' ? 'bg-rose-50/60 border-rose-200' : 'bg-emerald-50/60 border-emerald-200'} flex items-center justify-between gap-2 text-xs">
-            <div class="min-w-0">
-              <div class="font-bold text-slate-900 truncate">${escapeHtml(item.note)}</div>
-              <div class="text-[11px] text-slate-500">${escapeHtml(item.date)} • ${escapeHtml(item.kind)}</div>
-            </div>
-            <div class="font-extrabold shrink-0 ${item.kind === 'UDHAR' ? 'text-rose-700' : 'text-emerald-700'}">
-              ${item.kind === 'UDHAR' ? '+' : '-'}${fmtINR(item.amount)}
-            </div>
-          </div>
-        `).join('');
+            <div class="p-3 rounded-xl border ${item.kind === 'UDHAR' ? 'bg-rose-50/60 border-rose-200' : 'bg-emerald-50/60 border-emerald-200'} flex items-center justify-between gap-2 text-xs">
+              <div class="min-w-0"><div class="font-bold text-slate-900 truncate">${escapeHtml(item.note)}</div><div class="text-[11px] text-slate-500">${escapeHtml(item.date)} • ${escapeHtml(item.kind)}</div></div>
+              <div class="font-extrabold shrink-0 ${item.kind === 'UDHAR' ? 'text-rose-700' : 'text-emerald-700'}">${item.kind === 'UDHAR' ? '+' : '-'}${fmtINR(item.amount)}</div>
+            </div>`).join('');
       document.getElementById('sup-history-modal').classList.remove('hidden');
     }
 
     function deleteCustomer(custId) {
-      const c = window.customers.find(x => x.id === custId);
-      if (!c) return;
+      const c = window.customers.find(x => x.id === custId); if (!c) return;
       if (!confirm(`Customer "${c.name}" delete karein?`)) return;
-      window.customers = window.customers.filter(x => x.id !== custId);
-      saveAllData();
-      if (window.firebaseSync?.auth?.currentUser) {
-        window.firebaseSync.deleteCustomer(custId).catch(console.error);
-      }
-      window.renderAll();
-      showToast(`Customer "${c.name}" delete ho gaya!`, 'info');
+      window.customers = window.customers.filter(x => x.id !== custId); saveAllData();
+      if (window.firebaseSync?.auth?.currentUser) window.firebaseSync.deleteCustomer(custId).catch(console.error);
+      window.renderAll(); showToast(`Customer "${c.name}" delete ho gaya!`, 'info');
     }
 
     function renderCustomers() {
       document.getElementById('cust-count').textContent = window.customers.length;
+      const dl = document.getElementById('cust-datalist');
+      if (dl) dl.innerHTML = window.customers.map(c => `<option value="${escapeHtml(c.name)}">`).join('');
+
       let totalBaki = 0;
       const el = document.getElementById('customer-list');
-      if (window.customers.length === 0) {
-        el.innerHTML = `<p class="text-xs text-slate-400 text-center py-6 bg-white rounded-2xl border border-slate-200 col-span-full">Abhi koi customer nahi hai.</p>`;
-        document.getElementById('cust-total-baki').textContent = fmtINR(0);
-        return;
-      }
-
-      el.innerHTML = window.customers.map(c => {
-        const udhar = Number(c.totalUdhar) || 0;
-        const jama = Number(c.totalJama) || 0;
-        const baki = udhar - jama;
-        totalBaki += baki;
-        return `
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <h4 class="text-base font-extrabold text-slate-900 truncate">${escapeHtml(c.name)}</h4>
-                <p class="text-xs text-slate-500">${escapeHtml(c.phone || '')}${c.address ? ' • ' + escapeHtml(c.address) : ''}</p>
-              </div>
-              <div class="flex items-start gap-2 shrink-0">
-                <div class="text-right">
-                  <div class="text-[10px] font-bold uppercase text-slate-500">Baki</div>
-                  <div class="text-lg font-extrabold ${baki > 0 ? 'text-amber-600' : 'text-emerald-600'}">${fmtINR(baki)}</div>
+      el.innerHTML = window.customers.length === 0
+        ? `<p class="text-xs text-slate-400 text-center py-6 bg-white rounded-2xl border border-slate-200 col-span-full">Abhi koi customer nahi hai.</p>`
+        : window.customers.map(c => {
+            const udhar = Number(c.totalUdhar) || 0, jama = Number(c.totalJama) || 0, baki = udhar - jama;
+            totalBaki += baki;
+            return `
+              <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0"><h4 class="text-base font-extrabold text-slate-900 truncate">${escapeHtml(c.name)}</h4><p class="text-xs text-slate-500">${escapeHtml(c.phone || '')}${c.address ? ' • ' + escapeHtml(c.address) : ''}</p></div>
+                  <div class="flex items-start gap-2 shrink-0">
+                    <div class="text-right"><div class="text-[10px] font-bold uppercase text-slate-500">Baki</div><div class="text-lg font-extrabold ${baki > 0 ? 'text-amber-600' : 'text-emerald-600'}">${fmtINR(baki)}</div></div>
+                    <button type="button" onclick='deleteCustomer("${escapeHtml(c.id)}")' class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center text-sm" title="Delete">🗑️</button>
+                  </div>
                 </div>
-                <button type="button" onclick='deleteCustomer("${escapeHtml(c.id)}")' class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center text-sm transition active:scale-95" title="Delete Customer">
-                  🗑️
-                </button>
-              </div>
-            </div>
-            <div class="flex justify-between text-[11px] text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg">
-              <span>Total Udhar: <strong>${fmtINR(udhar)}</strong></span>
-              <span>Total Jama: <strong>${fmtINR(jama)}</strong></span>
-            </div>
-            <div class="grid grid-cols-3 gap-1.5">
-              <button onclick='openCustomerHisabModal("${escapeHtml(c.id)}", "udhar")' class="py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold">+ Udhar</button>
-              <button onclick='openCustomerHisabModal("${escapeHtml(c.id)}", "jama")' class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">- Jama</button>
-              <button onclick='openCustomerHistory("${escapeHtml(c.id)}")' class="py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-[11px] font-bold">History</button>
-            </div>
-          </div>
-        `;
-      }).join('');
+                <div class="flex justify-between text-[11px] text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg"><span>Total Udhar: <strong>${fmtINR(udhar)}</strong></span><span>Total Jama: <strong>${fmtINR(jama)}</strong></span></div>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button onclick='openCustomerHisabModal("${escapeHtml(c.id)}", "udhar")' class="py-2 rounded-xl bg-rose-600 text-white text-[11px] font-bold">+ Udhar</button>
+                  <button onclick='openCustomerHisabModal("${escapeHtml(c.id)}", "jama")' class="py-2 rounded-xl bg-emerald-600 text-white text-[11px] font-bold">- Jama</button>
+                  <button onclick='openCustomerHistory("${escapeHtml(c.id)}")' class="py-2 rounded-xl bg-slate-200 text-slate-800 text-[11px] font-bold">History</button>
+                </div>
+              </div>`;
+          }).join('');
       document.getElementById('cust-total-baki').textContent = fmtINR(totalBaki);
     }
 
-    // ==================== 6. SETTINGS & BACKUP ====================
+    // ==================== 6. SETTINGS & BACKUP (CLOUD-SYNCED PINS) ====================
     function saveSettings() {
       window.settings.shopName = document.getElementById('set-shop-name').value.trim() || 'Umar Electronics';
       window.settings.footerMsg = document.getElementById('set-footer-msg').value.trim() || 'धन्यवाद! फिर पधारें।';
 
-      const newPin = (document.getElementById('set-app-pin').value || '').trim();
-      if (newPin.length > 0) {
-        if (!/^\d{4}$/.test(newPin)) {
-          showToast('PIN 4-अंकों का नंबर होना चाहिए!', 'error');
-          return;
-        }
-        localStorage.setItem(KEYS.PIN, newPin);
+      const newOwnerPin = (document.getElementById('set-app-pin').value || '').trim();
+      const newStaffPin = (document.getElementById('set-staff-pin').value || '').trim();
+
+      if (newOwnerPin && !/^\d{4}$/.test(newOwnerPin)) { showToast('Owner PIN 4-अंकों का नंबर होना चाहिए!', 'error'); return; }
+      if (newStaffPin && !/^\d{4}$/.test(newStaffPin)) { showToast('Staff PIN 4-अंकों का नंबर होना चाहिए!', 'error'); return; }
+
+      if (newOwnerPin) {
+        window.settings.ownerPin = newOwnerPin;
+        localStorage.setItem(KEYS.PIN, newOwnerPin);
         document.getElementById('set-app-pin').value = '';
-        showToast('Naya 4-digit PIN save ho gaya!');
-      } else {
-        showToast('Settings save ho gayi!');
+      }
+      if (newStaffPin) {
+        window.settings.staffPin = newStaffPin;
+        localStorage.setItem(KEYS.STAFF_PIN, newStaffPin);
+        document.getElementById('set-staff-pin').value = '';
       }
 
       saveAllData();
-      if (window.firebaseSync?.auth?.currentUser) {
-        window.firebaseSync.saveSettings(window.settings).catch(console.error);
-      }
+      if (window.firebaseSync?.auth?.currentUser) window.firebaseSync.saveSettings(window.settings).catch(console.error);
       window.renderAll();
+      showToast('Settings aur PIN Firebase Cloud par save ho gaye!');
     }
 
     function exportBackupJSON() {
       const payload = {
-        ue_products: window.products,
-        ue_transactions: window.transactions,
-        ue_suppliers: window.suppliers,
-        ue_supplier_payments: window.supplierPayments,
-        ue_customers: window.customers,
-        ue_customer_entries: window.customerEntries,
-        ue_settings: window.settings
+        ue_products: window.products, ue_transactions: window.transactions,
+        ue_suppliers: window.suppliers, ue_supplier_payments: window.supplierPayments,
+        ue_customers: window.customers, ue_customer_entries: window.customerEntries, ue_settings: window.settings
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'umar_electronics_backup.json';
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('umar_electronics_backup.json downloaded!');
+      const a = document.createElement('a'); a.href = url; a.download = 'umar_electronics_backup.json'; a.click();
+      URL.revokeObjectURL(url); showToast('umar_electronics_backup.json downloaded!');
     }
 
     function processImportedJSON(rawText) {
       const data = JSON.parse(rawText);
-      const rawProducts = data.ue_products || data.products || [];
-      const rawSuppliers = data.ue_suppliers || data.suppliers || [];
-      const rawTxns = data.ue_transactions || data.transactions || [];
-      const rawPayments = data.ue_supplier_payments || data.supplierPayments || [];
-      const rawCustomers = data.ue_customers || data.customers || [];
-      const rawCustomerEntries = data.ue_customer_entries || data.customerEntries || [];
-      const rawSettings = data.ue_settings || data.settings || null;
-
-      window.products = rawProducts.map(p => ({
-        id: p.id || p.barcode || ('P-' + Date.now()),
-        barcode: p.barcode || p.id || '',
-        name: p.name || 'Unnamed',
-        category: p.category || 'General',
-        cp: Number(p.cp) || 0,
-        sp: Number(p.sp) || 0,
-        stock: Number(p.stock) || 0,
-        unit: p.unit || 'Pcs',
-        lowStockThreshold: Number(p.lowStockThreshold) || 1
+      window.products = (data.ue_products || data.products || []).map(p => ({
+        id: p.id || p.barcode || ('P-' + Date.now()), barcode: p.barcode || p.id || '', name: p.name || 'Unnamed',
+        category: p.category || 'General', cp: Number(p.cp) || 0, sp: Number(p.sp) || 0, stock: Number(p.stock) || 0,
+        unit: p.unit || 'Pcs', lowStockThreshold: Number(p.lowStockThreshold) || 1
       }));
-
-      window.suppliers = rawSuppliers.map(s => ({
-        id: s.id || ('sup_' + Date.now()),
-        name: s.name || 'Mahajan',
-        phone: s.phone || '',
-        address: s.address || '',
-        totalBilled: Number(s.totalBilled) || 0,
-        totalPaid: Number(s.totalPaid) || 0,
-        createdAt: s.createdAt || new Date().toISOString()
+      window.suppliers = (data.ue_suppliers || data.suppliers || []).map(s => ({
+        id: s.id || ('sup_' + Date.now()), name: s.name || 'Mahajan', phone: s.phone || '', address: s.address || '',
+        totalBilled: Number(s.totalBilled) || 0, totalPaid: Number(s.totalPaid) || 0, createdAt: s.createdAt || new Date().toISOString()
       }));
-
-      window.transactions = Array.isArray(rawTxns) ? rawTxns : [];
-      window.supplierPayments = Array.isArray(rawPayments) ? rawPayments : [];
-      window.customers = Array.isArray(rawCustomers) ? rawCustomers : [];
-      window.customerEntries = Array.isArray(rawCustomerEntries) ? rawCustomerEntries : [];
-      if (rawSettings) window.settings = { ...window.settings, ...rawSettings };
-
-      saveAllData();
-      window.renderAll();
-      if (window.firebaseSync?.auth?.currentUser) {
-        pushAllLocalToFirebase();
-      }
-      showToast(`Imported! ${window.products.length} Products, ${window.suppliers.length} Mahajan, ${window.customers.length} Customers.`);
+      window.transactions = Array.isArray(data.ue_transactions || data.transactions) ? (data.ue_transactions || data.transactions) : [];
+      window.supplierPayments = Array.isArray(data.ue_supplier_payments || data.supplierPayments) ? (data.ue_supplier_payments || data.supplierPayments) : [];
+      window.customers = Array.isArray(data.ue_customers || data.customers) ? (data.ue_customers || data.customers) : [];
+      window.customerEntries = Array.isArray(data.ue_customer_entries || data.customerEntries) ? (data.ue_customer_entries || data.customerEntries) : [];
+      if (data.ue_settings || data.settings) window.settings = { ...window.settings, ...(data.ue_settings || data.settings) };
+      saveAllData(); window.renderAll();
+      if (window.firebaseSync?.auth?.currentUser) pushAllLocalToFirebase();
+      showToast('Backup imported successfully!');
     }
 
     async function handleImportFile(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      try {
-        const text = await file.text();
-        processImportedJSON(text);
-      } catch (err) {
-        console.error('Import file error:', err);
-        showToast('Invalid JSON backup file!', 'error');
-      } finally {
-        e.target.value = '';
-      }
+      const file = e.target.files[0]; if (!file) return;
+      try { processImportedJSON(await file.text()); }
+      catch (err) { showToast('Invalid JSON backup file!', 'error'); }
+      finally { e.target.value = ''; }
     }
 
-    function openPasteImportModal() {
-      document.getElementById('paste-json-area').value = '';
-      document.getElementById('paste-import-modal').classList.remove('hidden');
-    }
-
+    function openPasteImportModal() { document.getElementById('paste-json-area').value = ''; document.getElementById('paste-import-modal').classList.remove('hidden'); }
     function handlePasteImport() {
       try {
         const text = document.getElementById('paste-json-area').value.trim();
         if (!text) { showToast('Pehle JSON text paste karein.', 'error'); return; }
-        processImportedJSON(text);
-        closeModal('paste-import-modal');
-      } catch (err) {
-        console.error('Paste import error:', err);
-        showToast('JSON format galat hai!', 'error');
-      }
+        processImportedJSON(text); closeModal('paste-import-modal');
+      } catch (err) { showToast('JSON format galat hai!', 'error'); }
     }
 
     // Boot App
     window.addEventListener('DOMContentLoaded', () => {
       loadAllData();
       window.renderAll();
-
       if (sessionStorage.getItem('ue_unlocked') === 'true') {
         document.getElementById('app-lock-screen').classList.add('hidden');
+        window.applyRoleUI(sessionStorage.getItem('ue_role') || 'owner');
       } else {
         document.getElementById('app-lock-screen').classList.remove('hidden');
-        toggleLockMode('email');
-        document.getElementById('login-email').focus();
+        selectLoginRole('owner');
+        toggleLockMode('pin');
+        document.getElementById('pin-input').focus();
       }
     });
   </script>
