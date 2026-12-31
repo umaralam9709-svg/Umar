@@ -2,7 +2,7 @@
   "name": "Umar Electronics",
   "short_name": "Umar Electronics",
   "description": "Billing, Stock & Khata App for Umar Electronics",
-  "start_url": "./index.html",
+  "start_url": "./Umar/index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#ffffff",
