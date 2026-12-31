@@ -111,11 +111,9 @@
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
-          <!-- Quick Lock Button -->
           <button type="button" onclick="lockAppNow()" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition" title="Lock App">
             🔒 Lock
           </button>
-          <!-- Live Online / Cloud Sync Status Badge -->
           <div id="network-badge" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold shrink-0 transition-all bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
             <span id="network-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
             <span id="network-text">Connecting...</span>
@@ -137,6 +135,9 @@
         <button data-tab="mahajan" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-slate-800 text-slate-200 hover:bg-slate-700">
           📒 Mahajan Khata
         </button>
+        <button data-tab="customer" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-slate-800 text-slate-200 hover:bg-slate-700">
+          👥 Customer Udhar
+        </button>
         <button data-tab="settings" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-slate-800 text-slate-200 hover:bg-slate-700">
           ⚙️ Settings & Backup
         </button>
@@ -149,45 +150,62 @@
 
     <!-- ==================== 1. DASHBOARD ==================== -->
     <section id="tab-dashboard" class="tab-section space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-lg font-extrabold text-slate-800">Aaj ka Overview</h2>
-        <span id="dashboard-date" class="text-xs font-semibold text-slate-600 bg-white px-2.5 py-1 rounded-lg border border-slate-200"></span>
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <h2 class="text-lg font-extrabold text-slate-800">Business Overview & Reports</h2>
+        <div class="flex items-center gap-2 flex-wrap">
+          <select id="dash-report-filter" onchange="renderDashboard()" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-800 outline-none focus:border-blue-600">
+            <option value="today">📅 Aaj ka (Today)</option>
+            <option value="month">🗓️ Is Mahine ka (Monthly)</option>
+            <option value="year">📆 Is Saal ka (Yearly)</option>
+            <option value="custom">🔍 Custom Date</option>
+          </select>
+          <input id="dash-custom-date" type="date" onchange="renderDashboard()" class="hidden px-2.5 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-semibold outline-none focus:border-blue-600" />
+          <span id="dashboard-date" class="text-xs font-semibold text-slate-600 bg-white px-2.5 py-1.5 rounded-xl border border-slate-200"></span>
+        </div>
       </div>
 
       <!-- Summary Cards -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
-          <div class="text-[11px] font-bold text-emerald-700 bg-emerald-50 inline-block px-2 py-0.5 rounded-md mb-1.5">Today's Sales</div>
-          <div id="dash-today-sales" class="text-xl sm:text-2xl font-extrabold text-slate-900">₹0.00</div>
-          <div id="dash-today-bills" class="text-[11px] text-slate-500 mt-1">0 bills today</div>
+          <div id="dash-sales-label" class="text-[11px] font-bold text-emerald-700 bg-emerald-50 inline-block px-2 py-0.5 rounded-md mb-1.5">Today's Sales</div>
+          <div id="dash-today-sales" class="text-xl font-extrabold text-slate-900">₹0.00</div>
+          <div id="dash-today-bills" class="text-[11px] text-slate-500 mt-1">0 bills</div>
         </div>
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
-          <div class="text-[11px] font-bold text-blue-700 bg-blue-50 inline-block px-2 py-0.5 rounded-md mb-1.5">Today's Profit</div>
-          <div id="dash-today-profit" class="text-xl sm:text-2xl font-extrabold text-blue-700">₹0.00</div>
+          <div id="dash-profit-label" class="text-[11px] font-bold text-blue-700 bg-blue-50 inline-block px-2 py-0.5 rounded-md mb-1.5">Today's Profit</div>
+          <div id="dash-today-profit" class="text-xl font-extrabold text-blue-700">₹0.00</div>
           <div class="text-[11px] text-slate-500 mt-1">Estimated margin</div>
         </div>
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
           <div class="text-[11px] font-bold text-indigo-700 bg-indigo-50 inline-block px-2 py-0.5 rounded-md mb-1.5">Inventory Value</div>
-          <div id="dash-stock-value" class="text-xl sm:text-2xl font-extrabold text-slate-900">₹0.00</div>
+          <div id="dash-stock-value" class="text-xl font-extrabold text-slate-900">₹0.00</div>
           <div id="dash-stock-count" class="text-[11px] text-slate-500 mt-1">0 products</div>
         </div>
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
           <div class="text-[11px] font-bold text-rose-700 bg-rose-50 inline-block px-2 py-0.5 rounded-md mb-1.5">Mahajan Baki</div>
-          <div id="dash-mahajan-baki" class="text-xl sm:text-2xl font-extrabold text-rose-600">₹0.00</div>
+          <div id="dash-mahajan-baki" class="text-xl font-extrabold text-rose-600">₹0.00</div>
           <div id="dash-mahajan-count" class="text-[11px] text-slate-500 mt-1">0 suppliers</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 col-span-2 lg:col-span-1">
+          <div class="text-[11px] font-bold text-amber-700 bg-amber-50 inline-block px-2 py-0.5 rounded-md mb-1.5">Customer Baki</div>
+          <div id="dash-customer-baki" class="text-xl font-extrabold text-amber-600">₹0.00</div>
+          <div id="dash-customer-count" class="text-[11px] text-slate-500 mt-1">0 customers</div>
         </div>
       </div>
 
       <!-- Quick Action Shortcuts -->
-      <div class="grid grid-cols-3 gap-2 sm:gap-3">
-        <button onclick="switchTab('billing')" class="py-3.5 px-2 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl text-xs sm:text-sm font-bold shadow transition active:scale-95">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
+        <button onclick="switchTab('billing')" class="py-3 px-2 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl text-xs sm:text-sm font-bold shadow transition active:scale-95">
           + Naya Bill
         </button>
-        <button onclick="switchTab('stock')" class="py-3.5 px-2 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl text-xs sm:text-sm font-bold shadow transition active:scale-95">
+        <button onclick="switchTab('stock')" class="py-3 px-2 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl text-xs sm:text-sm font-bold shadow transition active:scale-95">
           + Stock In
         </button>
-        <button onclick="switchTab('mahajan')" class="py-3.5 px-2 bg-rose-600 hover:bg-rose-700 text-white rounded-2xl text-xs sm:text-sm font-bold shadow transition active:scale-95">
+        <button onclick="switchTab('mahajan')" class="py-3 px-2 bg-rose-600 hover:bg-rose-700 text-white rounded-2xl text-xs sm:text-sm font-bold shadow transition active:scale-95">
           + Mahajan Hisab
+        </button>
+        <button onclick="switchTab('customer')" class="py-3 px-2 bg-amber-600 hover:bg-amber-700 text-white rounded-2xl text-xs sm:text-sm font-bold shadow transition active:scale-95">
+          + Customer Udhar
         </button>
       </div>
 
@@ -367,8 +385,21 @@
             <label class="block text-xs font-semibold text-slate-700 mb-1">Low Stock Alert Limit</label>
             <input id="prod-threshold" type="number" step="any" min="0" value="2" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-600" />
           </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Mahajan (Supplier)</label>
+            <select id="prod-supplier" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-blue-600">
+              <option value="">Walk-in / Self</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Payment Mode</label>
+            <select id="prod-pay-mode" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-blue-600">
+              <option value="CASH">CASH (Nagad)</option>
+              <option value="CREDIT">CREDIT (Udhar)</option>
+            </select>
+          </div>
 
-          <div class="sm:col-span-2 lg:col-span-3 flex items-end gap-2">
+          <div class="sm:col-span-2 lg:col-span-1 flex items-end gap-2">
             <button type="submit" id="prod-save-btn" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow transition active:scale-[0.99]">
               💾 Save Product
             </button>
@@ -398,7 +429,6 @@
 
     <!-- ==================== 4. MAHAJAN KHATA ==================== -->
     <section id="tab-mahajan" class="tab-section hidden space-y-4">
-      <!-- Add New Mahajan Form -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
         <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Naya Mahajan (Supplier) Jodein</h2>
         <form id="mahajan-form" onsubmit="handleAddMahajan(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -420,7 +450,6 @@
         </form>
       </div>
 
-      <!-- Suppliers List -->
       <div class="space-y-3">
         <div class="flex items-center justify-between">
           <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Mahajan List (<span id="sup-count">0</span>)</h3>
@@ -434,9 +463,44 @@
       </div>
     </section>
 
-    <!-- ==================== 5. SETTINGS & BACKUP ==================== -->
+    <!-- ==================== 5. CUSTOMER UDHAR KHATA ==================== -->
+    <section id="tab-customer" class="tab-section hidden space-y-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Naya Customer (Grahak) Jodein</h2>
+        <form id="customer-form" onsubmit="handleAddCustomer(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Customer Name *</label>
+            <input id="cust-name" type="text" required placeholder="e.g. Suresh Yadav" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Phone Number</label>
+            <input id="cust-phone" type="tel" placeholder="e.g. 9876543210" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Village / Address</label>
+            <input id="cust-address" type="text" placeholder="e.g. Pupri" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-600" />
+          </div>
+          <button type="submit" class="sm:col-span-3 py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-sm shadow transition active:scale-[0.99]">
+            + Add New Customer
+          </button>
+        </form>
+      </div>
+
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Customer List (<span id="cust-count">0</span>)</h3>
+          <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">
+            Total Udhar: <span id="cust-total-baki">₹0.00</span>
+          </span>
+        </div>
+        <div id="customer-list" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <p class="text-xs text-slate-400 text-center py-6 bg-white rounded-2xl border border-slate-200 col-span-full">Abhi koi customer nahi hai.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. SETTINGS & BACKUP ==================== -->
     <section id="tab-settings" class="tab-section hidden space-y-4">
-      <!-- Shop Settings & Security -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
         <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Shop Settings & Security</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -450,7 +514,6 @@
           </div>
         </div>
 
-        <!-- PIN & Security Controls -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">App Lock PIN (4-Digit)</label>
@@ -480,7 +543,6 @@
         </div>
       </div>
 
-      <!-- Cloud Sync Helper -->
       <div class="bg-blue-50 rounded-2xl border border-blue-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h3 class="text-sm font-extrabold text-blue-950">☁️ Firebase Cloud Sync (umar-electronics-ca6a0)</h3>
@@ -491,7 +553,6 @@
         </button>
       </div>
 
-      <!-- Backup & Restore -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-4">
         <div>
           <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Backup & Restore (JSON)</h2>
@@ -524,21 +585,24 @@
   </main>
 
   <!-- Mobile Bottom Navigation Bar -->
-  <nav class="sm:hidden fixed bottom-0 left-0 right-0 bg-slate-900 text-white border-t border-slate-800 z-40 grid grid-cols-5">
-    <button data-tab="dashboard" class="tab-btn-mobile py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-bold text-blue-400">
-      <span class="text-base">📊</span>Home
+  <nav class="sm:hidden fixed bottom-0 left-0 right-0 bg-slate-900 text-white border-t border-slate-800 z-40 grid grid-cols-6">
+    <button data-tab="dashboard" class="tab-btn-mobile py-2.5 flex flex-col items-center gap-0.5 text-[9px] font-bold text-blue-400">
+      <span class="text-sm">📊</span>Home
     </button>
-    <button data-tab="billing" class="tab-btn-mobile py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold text-slate-300">
-      <span class="text-base">🧾</span>Bill
+    <button data-tab="billing" class="tab-btn-mobile py-2.5 flex flex-col items-center gap-0.5 text-[9px] font-semibold text-slate-300">
+      <span class="text-sm">🧾</span>Bill
     </button>
-    <button data-tab="stock" class="tab-btn-mobile py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold text-slate-300">
-      <span class="text-base">📦</span>Stock
+    <button data-tab="stock" class="tab-btn-mobile py-2.5 flex flex-col items-center gap-0.5 text-[9px] font-semibold text-slate-300">
+      <span class="text-sm">📦</span>Stock
     </button>
-    <button data-tab="mahajan" class="tab-btn-mobile py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold text-slate-300">
-      <span class="text-base">📒</span>Mahajan
+    <button data-tab="mahajan" class="tab-btn-mobile py-2.5 flex flex-col items-center gap-0.5 text-[9px] font-semibold text-slate-300">
+      <span class="text-sm">📒</span>Mahajan
     </button>
-    <button data-tab="settings" class="tab-btn-mobile py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold text-slate-300">
-      <span class="text-base">⚙️</span>Backup
+    <button data-tab="customer" class="tab-btn-mobile py-2.5 flex flex-col items-center gap-0.5 text-[9px] font-semibold text-slate-300">
+      <span class="text-sm">👥</span>Udhar
+    </button>
+    <button data-tab="settings" class="tab-btn-mobile py-2.5 flex flex-col items-center gap-0.5 text-[9px] font-semibold text-slate-300">
+      <span class="text-sm">⚙️</span>Set
     </button>
   </nav>
 
@@ -636,12 +700,46 @@
     </div>
   </div>
 
-  <!-- 3. Supplier History Modal -->
+  <!-- 2B. Customer Udhar / Jama Modal -->
+  <div id="cust-hisab-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <div>
+          <h3 id="cust-hisab-title" class="text-base font-extrabold text-slate-900">Customer Hisab</h3>
+          <p id="cust-hisab-name" class="text-xs font-bold text-amber-600"></p>
+        </div>
+        <button onclick="closeModal('cust-hisab-modal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold">✕</button>
+      </div>
+      <form onsubmit="submitCustomerHisab(event)" class="space-y-3">
+        <input type="hidden" id="cust-hisab-id" />
+        <input type="hidden" id="cust-hisab-type" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Amount (₹) *</label>
+            <input id="cust-hisab-amount" type="number" step="any" min="0.01" required placeholder="e.g. 1200" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold outline-none focus:border-slate-900" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Date</label>
+            <input id="cust-hisab-date" type="date" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Note (Optional)</label>
+          <input id="cust-hisab-note" type="text" placeholder="e.g. Fan udhar ya jama" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm outline-none" />
+        </div>
+        <button id="cust-hisab-submit-btn" type="submit" class="w-full py-3 rounded-xl bg-amber-600 text-white font-extrabold text-sm shadow">
+          Save Entry
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. History Modal (Mahajan & Customer) -->
   <div id="sup-history-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3">
     <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full max-h-[85vh] flex flex-col p-5 space-y-3">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2">
         <div>
-          <h3 class="text-base font-extrabold text-slate-900">Mahajan History</h3>
+          <h3 id="hist-modal-heading" class="text-base font-extrabold text-slate-900">History</h3>
           <p id="sup-hist-name" class="text-xs font-bold text-blue-600"></p>
         </div>
         <button onclick="closeModal('sup-history-modal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold">✕</button>
@@ -650,7 +748,7 @@
     </div>
   </div>
 
-  <!-- 4. Paste JSON Import Modal (Mobile Fallback) -->
+  <!-- 4. Paste JSON Import Modal -->
   <div id="paste-import-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3">
     <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full p-5 space-y-3">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2">
@@ -819,9 +917,13 @@
       changePassword: (newPass) => auth.currentUser ? updatePassword(auth.currentUser, newPass) : Promise.reject('Not logged in'),
       saveProduct: (p) => setDoc(doc(db, "products", String(p.id)), p),
       saveTransaction: (t) => setDoc(doc(db, "transactions", String(t.id)), t),
+      deleteTransaction: (id) => deleteDoc(doc(db, "transactions", String(id))),
       saveSupplier: (s) => setDoc(doc(db, "suppliers", String(s.id)), s),
       deleteSupplier: (id) => deleteDoc(doc(db, "suppliers", String(id))),
       savePayment: (pay) => setDoc(doc(db, "supplierPayments", String(pay.id)), pay),
+      saveCustomer: (c) => setDoc(doc(db, "customers", String(c.id)), c),
+      deleteCustomer: (id) => deleteDoc(doc(db, "customers", String(id))),
+      saveCustomerEntry: (e) => setDoc(doc(db, "customerEntries", String(e.id)), e),
       saveSettings: (st) => setDoc(doc(db, "settings", "shop"), st),
       startListeners: () => {
         if (listenersStarted) return;
@@ -865,6 +967,23 @@
           }
         }, (err) => console.error("Firestore payments error:", err));
 
+        onSnapshot(collection(db, "customers"), (snap) => {
+          if (!snap.empty) {
+            window.customers = snap.docs.map(d => d.data())
+              .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+            localStorage.setItem('ue_customers', JSON.stringify(window.customers));
+            window.renderAll();
+          }
+        }, (err) => console.error("Firestore customers error:", err));
+
+        onSnapshot(collection(db, "customerEntries"), (snap) => {
+          if (!snap.empty) {
+            window.customerEntries = snap.docs.map(d => d.data())
+              .sort((a, b) => (b.timestamp || '').localeCompare(a.timestamp || ''));
+            localStorage.setItem('ue_customer_entries', JSON.stringify(window.customerEntries));
+          }
+        }, (err) => console.error("Firestore customerEntries error:", err));
+
         onSnapshot(doc(db, "settings", "shop"), (snap) => {
           if (snap.exists()) {
             window.settings = { ...window.settings, ...snap.data() };
@@ -903,6 +1022,8 @@
       TRANSACTIONS: 'ue_transactions',
       SUPPLIERS: 'ue_suppliers',
       PAYMENTS: 'ue_supplier_payments',
+      CUSTOMERS: 'ue_customers',
+      CUSTOMER_ENTRIES: 'ue_customer_entries',
       SETTINGS: 'ue_settings',
       PIN: 'ue_app_pin'
     };
@@ -913,6 +1034,8 @@
     window.transactions = [];
     window.suppliers = [];
     window.supplierPayments = [];
+    window.customers = [];
+    window.customerEntries = [];
     window.settings = {
       shopName: 'Umar Electronics / स्मार्ट दुकान',
       footerMsg: 'धन्यवाद! फिर पधारें। 🙏'
@@ -923,7 +1046,7 @@
     let html5QrCodeScanner = null;
     let scannerMode = 'billing';
 
-    // ==================== SECURITY (DUAL LOCK: EMAIL + PIN, VERIFY & PASSWORD) ====================
+    // ==================== SECURITY ====================
     function getSavedPin() {
       return localStorage.getItem(KEYS.PIN) || '1234';
     }
@@ -1066,13 +1189,13 @@
       }[m]));
     }
 
-    // Local (IST) Date in YYYY-MM-DD format
+    function getLocalDateStr(ts) {
+      const d = ts ? new Date(ts) : new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
     function todayISO() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
+      return getLocalDateStr(null);
     }
 
     function showToast(msg, type = 'success') {
@@ -1220,6 +1343,8 @@
         window.transactions = JSON.parse(localStorage.getItem(KEYS.TRANSACTIONS)) || [];
         window.suppliers = JSON.parse(localStorage.getItem(KEYS.SUPPLIERS)) || [];
         window.supplierPayments = JSON.parse(localStorage.getItem(KEYS.PAYMENTS)) || [];
+        window.customers = JSON.parse(localStorage.getItem(KEYS.CUSTOMERS)) || [];
+        window.customerEntries = JSON.parse(localStorage.getItem(KEYS.CUSTOMER_ENTRIES)) || [];
         const savedSettings = JSON.parse(localStorage.getItem(KEYS.SETTINGS));
         if (savedSettings) window.settings = { ...window.settings, ...savedSettings };
       } catch (e) {
@@ -1233,6 +1358,8 @@
       localStorage.setItem(KEYS.TRANSACTIONS, JSON.stringify(window.transactions));
       localStorage.setItem(KEYS.SUPPLIERS, JSON.stringify(window.suppliers));
       localStorage.setItem(KEYS.PAYMENTS, JSON.stringify(window.supplierPayments));
+      localStorage.setItem(KEYS.CUSTOMERS, JSON.stringify(window.customers));
+      localStorage.setItem(KEYS.CUSTOMER_ENTRIES, JSON.stringify(window.customerEntries));
       localStorage.setItem(KEYS.SETTINGS, JSON.stringify(window.settings));
     }
 
@@ -1248,6 +1375,8 @@
       ];
       window.transactions = [];
       window.supplierPayments = [];
+      window.customers = [];
+      window.customerEntries = [];
       saveAllData();
     }
 
@@ -1262,6 +1391,8 @@
           ...window.transactions.map(t => window.firebaseSync.saveTransaction(t)),
           ...window.suppliers.map(s => window.firebaseSync.saveSupplier(s)),
           ...window.supplierPayments.map(pay => window.firebaseSync.savePayment(pay)),
+          ...window.customers.map(c => window.firebaseSync.saveCustomer(c)),
+          ...window.customerEntries.map(e => window.firebaseSync.saveCustomerEntry(e)),
           window.firebaseSync.saveSettings(window.settings)
         ]);
         showToast('Sabhi local data Firebase Cloud par upload ho gaya!');
@@ -1307,8 +1438,8 @@
 
       document.querySelectorAll('.tab-btn-mobile').forEach(b => {
         b.className = b.dataset.tab === tabName
-          ? 'tab-btn-mobile py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-bold text-blue-400'
-          : 'tab-btn-mobile py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold text-slate-300';
+          ? 'tab-btn-mobile py-2.5 flex flex-col items-center gap-0.5 text-[9px] font-bold text-blue-400'
+          : 'tab-btn-mobile py-2.5 flex flex-col items-center gap-0.5 text-[9px] font-semibold text-slate-300';
       });
     }
 
@@ -1324,35 +1455,64 @@
       renderDashboard();
       renderInventory();
       renderMahajans();
+      renderCustomers();
       renderSaleHistory();
     };
 
-    // ==================== 1. DASHBOARD ====================
+    // ==================== 1. DASHBOARD (DAILY / MONTHLY / YEARLY / CUSTOM) ====================
     function renderDashboard() {
       const today = todayISO();
+      const filterEl = document.getElementById('dash-report-filter');
+      const customInput = document.getElementById('dash-custom-date');
+      const mode = filterEl ? filterEl.value : 'today';
+
+      if (customInput) {
+        customInput.classList.toggle('hidden', mode !== 'custom');
+        if (mode === 'custom' && !customInput.value) customInput.value = today;
+      }
+
       document.getElementById('dashboard-date').textContent = new Date().toLocaleDateString('en-IN', {
         weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
       });
 
-      // Match transactions strictly against India Local Date (IST)
-      const todaySalesTxns = window.transactions.filter(t => {
-        if (t.type !== 'SALE' || !t.timestamp) return false;
-        const d = new Date(t.timestamp);
-        const localDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        return localDate === today;
-      });
-      const todaySales = todaySalesTxns.reduce((s, t) => s + (Number(t.total) || 0), 0);
-      const todayProfit = todaySalesTxns.reduce((s, t) => s + (Number(t.profit) || 0), 0);
-      const invValue = window.products.reduce((s, p) => s + ((Number(p.stock) || 0) * (Number(p.cp) || 0)), 0);
-      const totalBaki = window.suppliers.reduce((s, sup) => s + ((Number(sup.totalBilled) || 0) - (Number(sup.totalPaid) || 0)), 0);
+      const currentMonth = today.slice(0, 7); // YYYY-MM
+      const currentYear = today.slice(0, 4);  // YYYY
+      const targetCustom = customInput?.value || today;
 
-      document.getElementById('dash-today-sales').textContent = fmtINR(todaySales);
-      document.getElementById('dash-today-bills').textContent = `${todaySalesTxns.length} bills today`;
-      document.getElementById('dash-today-profit').textContent = fmtINR(todayProfit);
+      const labelMap = {
+        today: ["Today's Sales", "Today's Profit"],
+        month: ["Monthly Sales", "Monthly Profit"],
+        year: ["Yearly Sales", "Yearly Profit"],
+        custom: [`Sales (${targetCustom})`, `Profit (${targetCustom})`]
+      };
+      document.getElementById('dash-sales-label').textContent = labelMap[mode][0];
+      document.getElementById('dash-profit-label').textContent = labelMap[mode][1];
+
+      const filteredSalesTxns = window.transactions.filter(t => {
+        if (t.type !== 'SALE' || !t.timestamp) return false;
+        const localDate = getLocalDateStr(t.timestamp);
+        if (mode === 'today') return localDate === today;
+        if (mode === 'month') return localDate.startsWith(currentMonth);
+        if (mode === 'year') return localDate.startsWith(currentYear);
+        if (mode === 'custom') return localDate === targetCustom;
+        return false;
+      });
+
+      const totalSales = filteredSalesTxns.reduce((s, t) => s + (Number(t.total) || 0), 0);
+      const totalProfit = filteredSalesTxns.reduce((s, t) => s + (Number(t.profit) || 0), 0);
+      const invValue = window.products.reduce((s, p) => s + ((Number(p.stock) || 0) * (Number(p.cp) || 0)), 0);
+      const totalMahajanBaki = window.suppliers.reduce((s, sup) => s + ((Number(sup.totalBilled) || 0) - (Number(sup.totalPaid) || 0)), 0);
+      const totalCustBaki = window.customers.reduce((s, c) => s + ((Number(c.totalUdhar) || 0) - (Number(c.totalJama) || 0)), 0);
+
+      document.getElementById('dash-today-sales').textContent = fmtINR(totalSales);
+      document.getElementById('dash-today-bills').textContent = `${filteredSalesTxns.length} bills`;
+      document.getElementById('dash-today-profit').textContent = fmtINR(totalProfit);
       document.getElementById('dash-stock-value').textContent = fmtINR(invValue);
       document.getElementById('dash-stock-count').textContent = `${window.products.length} products`;
-      document.getElementById('dash-mahajan-baki').textContent = fmtINR(totalBaki);
+      document.getElementById('dash-mahajan-baki').textContent = fmtINR(totalMahajanBaki);
       document.getElementById('dash-mahajan-count').textContent = `${window.suppliers.length} suppliers`;
+      document.getElementById('dash-customer-baki').textContent = fmtINR(totalCustBaki);
+      document.getElementById('dash-customer-count').textContent = `${window.customers.length} customers`;
 
       const lowItems = window.products.filter(p => (Number(p.stock) || 0) <= (Number(p.lowStockThreshold) || 1));
       document.getElementById('dash-low-count').textContent = lowItems.length;
@@ -1373,7 +1533,7 @@
             <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-100 text-xs">
               <div class="min-w-0 pr-2">
                 <div class="font-bold text-slate-800 truncate">${escapeHtml(t.name || t.billId)}</div>
-                <div class="text-[10px] text-slate-500">${escapeHtml(t.type)} • ${(t.timestamp || '').slice(0, 10)}</div>
+                <div class="text-[10px] text-slate-500">${escapeHtml(t.type)} • ${getLocalDateStr(t.timestamp)}</div>
               </div>
               <span class="font-extrabold shrink-0 ${t.type === 'SALE' ? 'text-emerald-700' : 'text-blue-700'}">
                 ${fmtINR(t.total)}
@@ -1382,7 +1542,7 @@
           `).join('');
     }
 
-    // ==================== 2. BILLING (NAYA BILL) ====================
+    // ==================== 2. BILLING (NAYA BILL + BILL DELETE) ====================
     function renderBillSearchResults() {
       const q = (document.getElementById('bill-product-search').value || '').trim().toLowerCase();
       const box = document.getElementById('bill-search-results');
@@ -1550,20 +1710,49 @@
       openReceiptModal(txn);
     }
 
+    function deleteSaleBill(txnId) {
+      const idx = window.transactions.findIndex(t => t.id === txnId);
+      if (idx === -1) return;
+      const txn = window.transactions[idx];
+      if (!confirm(`Bill "${txn.billId}" delete karein? Iske saare items ka stock wapas inventory mein jur jayega.`)) return;
+
+      // Restore stock for each item
+      if (Array.isArray(txn.items)) {
+        txn.items.forEach(item => {
+          const p = window.products.find(x => x.id === item.id);
+          if (p) {
+            p.stock = Number(((Number(p.stock) || 0) + (Number(item.qty) || 0)).toFixed(3));
+            if (window.firebaseSync?.auth?.currentUser) {
+              window.firebaseSync.saveProduct(p).catch(console.error);
+            }
+          }
+        });
+      }
+
+      window.transactions.splice(idx, 1);
+      saveAllData();
+      if (window.firebaseSync?.auth?.currentUser) {
+        window.firebaseSync.deleteTransaction(txnId).catch(console.error);
+      }
+      window.renderAll();
+      showToast(`Bill ${txn.billId} delete ho gaya aur stock wapas jud gaya!`, 'info');
+    }
+
     function renderSaleHistory() {
       const sales = window.transactions.filter(t => t.type === 'SALE');
       const el = document.getElementById('sale-history-list');
       el.innerHTML = sales.length === 0
         ? `<p class="text-xs text-slate-400 text-center py-4">Abhi koi bill nahi bana hai.</p>`
-        : sales.slice(0, 25).map(t => `
+        : sales.slice(0, 30).map(t => `
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
               <div class="min-w-0">
                 <div class="text-xs font-extrabold text-slate-900">${escapeHtml(t.billId)} • ${escapeHtml(t.customerName || 'Walk-in')}</div>
                 <div class="text-[11px] text-slate-500 truncate">${escapeHtml(t.name)}</div>
               </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <span class="text-xs font-extrabold text-emerald-700">${fmtINR(t.total)}</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-xs font-extrabold text-emerald-700 mr-1">${fmtINR(t.total)}</span>
                 <button onclick='openReceiptById("${escapeHtml(t.id)}")' class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[10px] font-bold">Receipt</button>
+                <button onclick='deleteSaleBill("${escapeHtml(t.id)}")' class="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-[10px] font-bold" title="Delete Bill & Restore Stock">🗑️</button>
               </div>
             </div>
           `).join('');
@@ -1578,7 +1767,7 @@
       lastReceiptBill = txn;
       document.getElementById('rcp-shop-name').textContent = window.settings.shopName || 'Umar Electronics';
       document.getElementById('rcp-bill-id').textContent = txn.billId || 'BILL';
-      document.getElementById('rcp-date').textContent = (txn.timestamp || '').slice(0, 10);
+      document.getElementById('rcp-date').textContent = getLocalDateStr(txn.timestamp);
       document.getElementById('rcp-cust').textContent = `Customer: ${txn.customerName || 'Walk-in'} ${txn.customerPhone ? '(' + txn.customerPhone + ')' : ''}`;
       document.getElementById('rcp-total').textContent = fmtINR(txn.total);
       document.getElementById('rcp-footer').textContent = window.settings.footerMsg || 'धन्यवाद! फिर पधारें।';
@@ -1598,7 +1787,7 @@
     function shareReceiptWhatsApp() {
       if (!lastReceiptBill) return;
       const b = lastReceiptBill;
-      let msg = `*${window.settings.shopName}*\nBill: ${b.billId}\nDate: ${(b.timestamp || '').slice(0, 10)}\n\n`;
+      let msg = `*${window.settings.shopName}*\nBill: ${b.billId}\nDate: ${getLocalDateStr(b.timestamp)}\n\n`;
       (b.items || []).forEach(i => {
         msg += `- ${i.name}: ${i.qty} ${i.unit || 'Pcs'} x ₹${i.price} = ₹${(i.qty * i.price).toFixed(2)}\n`;
       });
@@ -1684,6 +1873,28 @@
         window.products.unshift(data);
         showToast('Naya product add ho gaya!');
       }
+
+      const supId = document.getElementById('prod-supplier')?.value || '';
+      const payMode = document.getElementById('prod-pay-mode')?.value || 'CASH';
+      if (!editId && supId) {
+        const sup = window.suppliers.find(s => s.id === supId);
+        const total = data.cp * data.stock;
+        const paid = payMode === 'CASH' ? total : 0;
+        if (sup) {
+          sup.totalBilled = (Number(sup.totalBilled) || 0) + total;
+          sup.totalPaid = (Number(sup.totalPaid) || 0) + paid;
+          if (window.firebaseSync?.auth?.currentUser) window.firebaseSync.saveSupplier(sup).catch(console.error);
+        }
+        const txn = {
+          id: 'tx_' + Date.now(), timestamp: new Date().toISOString(), type: 'PURCHASE',
+          barcode: data.barcode, name: data.name, qty: data.stock, price: data.cp,
+          total, paidAmount: paid, dueAmount: total - paid, paymentMode: payMode,
+          supplierId: supId, supplierName: sup ? sup.name : 'Walk-in / Self', profit: 0
+        };
+        window.transactions.unshift(txn);
+        if (window.firebaseSync?.auth?.currentUser) window.firebaseSync.saveTransaction(txn).catch(console.error);
+      }
+
       saveAllData();
       if (window.firebaseSync?.auth?.currentUser) {
         window.firebaseSync.saveProduct(data).catch(console.error);
@@ -1967,13 +2178,14 @@
     function openSupplierHistory(supId) {
       const s = window.suppliers.find(x => x.id === supId);
       if (!s) return;
+      document.getElementById('hist-modal-heading').textContent = 'Mahajan History';
       document.getElementById('sup-hist-name').textContent = s.name;
 
       const supTxns = window.transactions
         .filter(t => t.type === 'PURCHASE' && t.supplierId === s.id)
         .map(t => ({
           kind: 'PURCHASE',
-          date: (t.timestamp || '').slice(0, 10),
+          date: getLocalDateStr(t.timestamp),
           title: t.name || 'Maal Khareed',
           sub: `${t.paymentMode || 'CREDIT'}`,
           amount: Number(t.total) || 0,
@@ -1984,7 +2196,7 @@
         .filter(p => p.supplierId === s.id)
         .map(p => ({
           kind: 'PAYMENT',
-          date: p.date || (p.timestamp || '').slice(0, 10),
+          date: p.date || getLocalDateStr(p.timestamp),
           title: p.note || 'Payment Diya',
           sub: p.mode || 'Cash',
           amount: Number(p.amount) || 0,
@@ -1994,10 +2206,9 @@
       const combined = [...supTxns, ...supPays].sort((a, b) => (b.ts || '').localeCompare(a.ts || ''));
       const listEl = document.getElementById('sup-hist-list');
 
-      if (combined.length === 0) {
-        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Is mahajan ka abhi koi hisab nahi hai.</p>`;
-      } else {
-        listEl.innerHTML = combined.map(item => `
+      listEl.innerHTML = combined.length === 0
+        ? `<p class="text-xs text-slate-400 text-center py-6">Is mahajan ka abhi koi hisab nahi hai.</p>`
+        : combined.map(item => `
           <div class="p-3 rounded-xl border ${item.kind === 'PURCHASE' ? 'bg-rose-50/60 border-rose-200' : 'bg-emerald-50/60 border-emerald-200'} flex items-center justify-between gap-2 text-xs">
             <div class="min-w-0">
               <div class="font-bold text-slate-900 truncate">${escapeHtml(item.title)}</div>
@@ -2008,7 +2219,6 @@
             </div>
           </div>
         `).join('');
-      }
       document.getElementById('sup-history-modal').classList.remove('hidden');
     }
 
@@ -2042,47 +2252,219 @@
       if (window.suppliers.length === 0) {
         el.innerHTML = `<p class="text-xs text-slate-400 text-center py-6 bg-white rounded-2xl border border-slate-200 col-span-full">Abhi koi mahajan nahi hai.</p>`;
         document.getElementById('sup-total-baki').textContent = fmtINR(0);
+      } else {
+        el.innerHTML = window.suppliers.map(s => {
+          const billed = Number(s.totalBilled) || 0;
+          const paid = Number(s.totalPaid) || 0;
+          const baki = billed - paid;
+          totalBaki += baki;
+          return `
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <h4 class="text-base font-extrabold text-slate-900 truncate">${escapeHtml(s.name)}</h4>
+                  <p class="text-xs text-slate-500">${escapeHtml(s.phone || '')}${s.address ? ' • ' + escapeHtml(s.address) : ''}</p>
+                </div>
+                <div class="flex items-start gap-2 shrink-0">
+                  <div class="text-right">
+                    <div class="text-[10px] font-bold uppercase text-slate-500">Baki</div>
+                    <div class="text-lg font-extrabold ${baki > 0 ? 'text-rose-600' : 'text-emerald-600'}">${fmtINR(baki)}</div>
+                  </div>
+                  <button type="button" onclick='openDeleteSupplierModal("${escapeHtml(s.id)}")' class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center text-sm transition active:scale-95" title="Delete Mahajan">
+                    🗑️
+                  </button>
+                </div>
+              </div>
+              <div class="flex justify-between text-[11px] text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg">
+                <span>Total Billed: <strong>${fmtINR(billed)}</strong></span>
+                <span>Total Paid: <strong>${fmtINR(paid)}</strong></span>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button onclick='openDirectHisabModal("${escapeHtml(s.id)}", "bill")' class="py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold">+ Maal Liya</button>
+                <button onclick='openDirectHisabModal("${escapeHtml(s.id)}", "pay")' class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">- Payment</button>
+                <button onclick='openSupplierHistory("${escapeHtml(s.id)}")' class="py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-[11px] font-bold">History</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        document.getElementById('sup-total-baki').textContent = fmtINR(totalBaki);
+      }
+
+      // Auto-populate Mahajan dropdown in main Stock In form
+      const prodSupSel = document.getElementById('prod-supplier');
+      if (prodSupSel) {
+        const prevSup = prodSupSel.value;
+        prodSupSel.innerHTML = `<option value="">Walk-in / Self</option>` + window.suppliers.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join('');
+        prodSupSel.value = prevSup;
+      }
+    }
+
+    // ==================== 5. CUSTOMER UDHAR KHATA ====================
+    function handleAddCustomer(e) {
+      e.preventDefault();
+      const cust = {
+        id: 'cust_' + Date.now(),
+        name: document.getElementById('cust-name').value.trim(),
+        phone: document.getElementById('cust-phone').value.trim(),
+        address: document.getElementById('cust-address').value.trim(),
+        totalUdhar: 0,
+        totalJama: 0,
+        createdAt: new Date().toISOString()
+      };
+      window.customers.unshift(cust);
+      saveAllData();
+      if (window.firebaseSync?.auth?.currentUser) {
+        window.firebaseSync.saveCustomer(cust).catch(console.error);
+      }
+      document.getElementById('customer-form').reset();
+      window.renderAll();
+      showToast('Naya Customer add ho gaya!');
+    }
+
+    function openCustomerHisabModal(custId, type) {
+      const c = window.customers.find(x => x.id === custId);
+      if (!c) return;
+      document.getElementById('cust-hisab-id').value = c.id;
+      document.getElementById('cust-hisab-type').value = type;
+      document.getElementById('cust-hisab-name').textContent = c.name;
+      document.getElementById('cust-hisab-amount').value = '';
+      document.getElementById('cust-hisab-date').value = todayISO();
+      document.getElementById('cust-hisab-note').value = '';
+
+      if (type === 'udhar') {
+        document.getElementById('cust-hisab-title').textContent = '+ Udhar Diya (Baki Badhao)';
+        document.getElementById('cust-hisab-submit-btn').className = 'w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm shadow';
+      } else {
+        document.getElementById('cust-hisab-title').textContent = '- Jama Liya (Baki Ghatao)';
+        document.getElementById('cust-hisab-submit-btn').className = 'w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow';
+      }
+      document.getElementById('cust-hisab-modal').classList.remove('hidden');
+    }
+
+    function submitCustomerHisab(e) {
+      e.preventDefault();
+      const custId = document.getElementById('cust-hisab-id').value;
+      const type = document.getElementById('cust-hisab-type').value;
+      const amount = parseFloat(document.getElementById('cust-hisab-amount').value) || 0;
+      const date = document.getElementById('cust-hisab-date').value || todayISO();
+      const note = document.getElementById('cust-hisab-note').value.trim();
+      const c = window.customers.find(x => x.id === custId);
+      if (!c || amount <= 0) return;
+
+      if (type === 'udhar') {
+        c.totalUdhar = (Number(c.totalUdhar) || 0) + amount;
+        showToast(`${c.name}: +₹${amount} Udhar add ho gaya!`);
+      } else {
+        c.totalJama = (Number(c.totalJama) || 0) + amount;
+        showToast(`${c.name}: -₹${amount} Jama save ho gaya!`);
+      }
+
+      const entry = {
+        id: 'ce_' + Date.now(),
+        customerId: c.id,
+        customerName: c.name,
+        kind: type === 'udhar' ? 'UDHAR' : 'JAMA',
+        amount,
+        note: note || (type === 'udhar' ? 'Udhar Diya' : 'Jama Rashi'),
+        date,
+        timestamp: new Date().toISOString()
+      };
+      window.customerEntries.unshift(entry);
+
+      saveAllData();
+      if (window.firebaseSync?.auth?.currentUser) {
+        window.firebaseSync.saveCustomer(c).catch(console.error);
+        window.firebaseSync.saveCustomerEntry(entry).catch(console.error);
+      }
+      closeModal('cust-hisab-modal');
+      window.renderAll();
+    }
+
+    function openCustomerHistory(custId) {
+      const c = window.customers.find(x => x.id === custId);
+      if (!c) return;
+      document.getElementById('hist-modal-heading').textContent = 'Customer Udhar History';
+      document.getElementById('sup-hist-name').textContent = c.name;
+
+      const entries = window.customerEntries.filter(e => e.customerId === c.id);
+      const listEl = document.getElementById('sup-hist-list');
+      listEl.innerHTML = entries.length === 0
+        ? `<p class="text-xs text-slate-400 text-center py-6">Is customer ka abhi koi hisab nahi hai.</p>`
+        : entries.map(item => `
+          <div class="p-3 rounded-xl border ${item.kind === 'UDHAR' ? 'bg-rose-50/60 border-rose-200' : 'bg-emerald-50/60 border-emerald-200'} flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="font-bold text-slate-900 truncate">${escapeHtml(item.note)}</div>
+              <div class="text-[11px] text-slate-500">${escapeHtml(item.date)} • ${escapeHtml(item.kind)}</div>
+            </div>
+            <div class="font-extrabold shrink-0 ${item.kind === 'UDHAR' ? 'text-rose-700' : 'text-emerald-700'}">
+              ${item.kind === 'UDHAR' ? '+' : '-'}${fmtINR(item.amount)}
+            </div>
+          </div>
+        `).join('');
+      document.getElementById('sup-history-modal').classList.remove('hidden');
+    }
+
+    function deleteCustomer(custId) {
+      const c = window.customers.find(x => x.id === custId);
+      if (!c) return;
+      if (!confirm(`Customer "${c.name}" delete karein?`)) return;
+      window.customers = window.customers.filter(x => x.id !== custId);
+      saveAllData();
+      if (window.firebaseSync?.auth?.currentUser) {
+        window.firebaseSync.deleteCustomer(custId).catch(console.error);
+      }
+      window.renderAll();
+      showToast(`Customer "${c.name}" delete ho gaya!`, 'info');
+    }
+
+    function renderCustomers() {
+      document.getElementById('cust-count').textContent = window.customers.length;
+      let totalBaki = 0;
+      const el = document.getElementById('customer-list');
+      if (window.customers.length === 0) {
+        el.innerHTML = `<p class="text-xs text-slate-400 text-center py-6 bg-white rounded-2xl border border-slate-200 col-span-full">Abhi koi customer nahi hai.</p>`;
+        document.getElementById('cust-total-baki').textContent = fmtINR(0);
         return;
       }
 
-      el.innerHTML = window.suppliers.map(s => {
-        const billed = Number(s.totalBilled) || 0;
-        const paid = Number(s.totalPaid) || 0;
-        const baki = billed - paid;
+      el.innerHTML = window.customers.map(c => {
+        const udhar = Number(c.totalUdhar) || 0;
+        const jama = Number(c.totalJama) || 0;
+        const baki = udhar - jama;
         totalBaki += baki;
         return `
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
-                <h4 class="text-base font-extrabold text-slate-900 truncate">${escapeHtml(s.name)}</h4>
-                <p class="text-xs text-slate-500">${escapeHtml(s.phone || '')}${s.address ? ' • ' + escapeHtml(s.address) : ''}</p>
+                <h4 class="text-base font-extrabold text-slate-900 truncate">${escapeHtml(c.name)}</h4>
+                <p class="text-xs text-slate-500">${escapeHtml(c.phone || '')}${c.address ? ' • ' + escapeHtml(c.address) : ''}</p>
               </div>
               <div class="flex items-start gap-2 shrink-0">
                 <div class="text-right">
                   <div class="text-[10px] font-bold uppercase text-slate-500">Baki</div>
-                  <div class="text-lg font-extrabold ${baki > 0 ? 'text-rose-600' : 'text-emerald-600'}">${fmtINR(baki)}</div>
+                  <div class="text-lg font-extrabold ${baki > 0 ? 'text-amber-600' : 'text-emerald-600'}">${fmtINR(baki)}</div>
                 </div>
-                <button type="button" onclick='openDeleteSupplierModal("${escapeHtml(s.id)}")' class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center text-sm transition active:scale-95" title="Delete Mahajan">
+                <button type="button" onclick='deleteCustomer("${escapeHtml(c.id)}")' class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center text-sm transition active:scale-95" title="Delete Customer">
                   🗑️
                 </button>
               </div>
             </div>
             <div class="flex justify-between text-[11px] text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg">
-              <span>Total Billed: <strong>${fmtINR(billed)}</strong></span>
-              <span>Total Paid: <strong>${fmtINR(paid)}</strong></span>
+              <span>Total Udhar: <strong>${fmtINR(udhar)}</strong></span>
+              <span>Total Jama: <strong>${fmtINR(jama)}</strong></span>
             </div>
             <div class="grid grid-cols-3 gap-1.5">
-              <button onclick='openDirectHisabModal("${escapeHtml(s.id)}", "bill")' class="py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold">+ Maal Liya</button>
-              <button onclick='openDirectHisabModal("${escapeHtml(s.id)}", "pay")' class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">- Payment</button>
-              <button onclick='openSupplierHistory("${escapeHtml(s.id)}")' class="py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-[11px] font-bold">History</button>
+              <button onclick='openCustomerHisabModal("${escapeHtml(c.id)}", "udhar")' class="py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold">+ Udhar</button>
+              <button onclick='openCustomerHisabModal("${escapeHtml(c.id)}", "jama")' class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">- Jama</button>
+              <button onclick='openCustomerHistory("${escapeHtml(c.id)}")' class="py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-[11px] font-bold">History</button>
             </div>
           </div>
         `;
       }).join('');
-      document.getElementById('sup-total-baki').textContent = fmtINR(totalBaki);
+      document.getElementById('cust-total-baki').textContent = fmtINR(totalBaki);
     }
 
-    // ==================== 5. SETTINGS & BACKUP ====================
+    // ==================== 6. SETTINGS & BACKUP ====================
     function saveSettings() {
       window.settings.shopName = document.getElementById('set-shop-name').value.trim() || 'Umar Electronics';
       window.settings.footerMsg = document.getElementById('set-footer-msg').value.trim() || 'धन्यवाद! फिर पधारें।';
@@ -2113,6 +2495,8 @@
         ue_transactions: window.transactions,
         ue_suppliers: window.suppliers,
         ue_supplier_payments: window.supplierPayments,
+        ue_customers: window.customers,
+        ue_customer_entries: window.customerEntries,
         ue_settings: window.settings
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -2131,6 +2515,8 @@
       const rawSuppliers = data.ue_suppliers || data.suppliers || [];
       const rawTxns = data.ue_transactions || data.transactions || [];
       const rawPayments = data.ue_supplier_payments || data.supplierPayments || [];
+      const rawCustomers = data.ue_customers || data.customers || [];
+      const rawCustomerEntries = data.ue_customer_entries || data.customerEntries || [];
       const rawSettings = data.ue_settings || data.settings || null;
 
       window.products = rawProducts.map(p => ({
@@ -2157,6 +2543,8 @@
 
       window.transactions = Array.isArray(rawTxns) ? rawTxns : [];
       window.supplierPayments = Array.isArray(rawPayments) ? rawPayments : [];
+      window.customers = Array.isArray(rawCustomers) ? rawCustomers : [];
+      window.customerEntries = Array.isArray(rawCustomerEntries) ? rawCustomerEntries : [];
       if (rawSettings) window.settings = { ...window.settings, ...rawSettings };
 
       saveAllData();
@@ -2164,7 +2552,7 @@
       if (window.firebaseSync?.auth?.currentUser) {
         pushAllLocalToFirebase();
       }
-      showToast(`Imported! ${window.products.length} Products, ${window.suppliers.length} Mahajan.`);
+      showToast(`Imported! ${window.products.length} Products, ${window.suppliers.length} Mahajan, ${window.customers.length} Customers.`);
     }
 
     async function handleImportFile(e) {
@@ -2207,7 +2595,7 @@
         document.getElementById('app-lock-screen').classList.add('hidden');
       } else {
         document.getElementById('app-lock-screen').classList.remove('hidden');
-        toggleLockMode('email'); // Pehle Email/Password login dikhega
+        toggleLockMode('email');
         document.getElementById('login-email').focus();
       }
     });
