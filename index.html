@@ -981,7 +981,6 @@
         }
 
         document.getElementById('login-password').value = '';
-        // Email login ke baad PIN unlock screen kholein (Dual Lock)
         toggleLockMode('pin');
         document.getElementById('pin-input').focus();
         showToast('Cloud Login Successful! Ab PIN dalein.');
@@ -1067,8 +1066,13 @@
       }[m]));
     }
 
+    // Local (IST) Date in YYYY-MM-DD format
     function todayISO() {
-      return new Date().toISOString().split('T')[0];
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
     }
 
     function showToast(msg, type = 'success') {
@@ -1330,7 +1334,13 @@
         weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
       });
 
-      const todaySalesTxns = window.transactions.filter(t => t.type === 'SALE' && (t.timestamp || '').startsWith(today));
+      // Match transactions strictly against India Local Date (IST)
+      const todaySalesTxns = window.transactions.filter(t => {
+        if (t.type !== 'SALE' || !t.timestamp) return false;
+        const d = new Date(t.timestamp);
+        const localDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        return localDate === today;
+      });
       const todaySales = todaySalesTxns.reduce((s, t) => s + (Number(t.total) || 0), 0);
       const todayProfit = todaySalesTxns.reduce((s, t) => s + (Number(t.profit) || 0), 0);
       const invValue = window.products.reduce((s, p) => s + ((Number(p.stock) || 0) * (Number(p.cp) || 0)), 0);
