@@ -1,12 +1,19 @@
 {
-  "name": "Umar Electronics - Smart Dukan",
-  "short_name": "Umar Elec",
+  "name": "Umar Electronics / स्मार्ट दुकान",
+  "short_name": "Umar Electronics",
+  "description": "Billing, Stock & Khata App for Umar Electronics",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
   "orientation": "portrait",
   "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
     {
       "src": "icon-512.png",
       "sizes": "512x512",
